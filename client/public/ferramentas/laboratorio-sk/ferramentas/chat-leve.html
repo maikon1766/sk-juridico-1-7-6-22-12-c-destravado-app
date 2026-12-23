@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<script id="sem-cache">if("serviceWorker"in navigator)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})}).catch(function(){});if(window.caches)caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})}).catch(function(){});</script>
+<style id="tela-firme">html,body{overscroll-behavior:none}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff"><title>Chat Leve</title>
+<!-- Chat Leve 20/12-D · um arquivo só · sem servidor · as chaves ficam só neste aparelho -->
+<style>
+:root{--bg:#f6f8fa;--pa:#fff;--tx:#1f2328;--mu:#57606a;--li:#d0d7de;--az:#0969da;--azc:#ddf4ff;--ok:#1a7f37;--er:#cf222e;color-scheme:light}
+html,body{overscroll-behavior:none}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:var(--tx)}
+button{padding:8px 12px;border-radius:10px;border:1px solid var(--li);background:var(--pa);cursor:pointer}
+button:disabled{opacity:.5}
+.forte{background:var(--az);border-color:var(--az);color:#fff}
+.peq{padding:4px 9px;font-size:13px}
+input,select,textarea{width:100%;padding:9px;border-radius:10px;border:1px solid var(--li);background:#fff}
+header{position:sticky;top:0;z-index:5;background:var(--pa);border-bottom:1px solid var(--li);padding:6px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+header h1{font-size:17px;margin:0;flex:1 1 auto}
+header .st{font-size:12px;color:var(--mu);flex:1 1 100%;order:3}
+header .bts{display:flex;gap:4px;flex-wrap:wrap}
+header .bts button{padding:5px 8px;font-size:15px}
+#app{display:flex;max-width:1100px;margin:0 auto}
+#lado{width:220px;flex-shrink:0;padding:10px;border-right:1px solid var(--li);background:var(--pa);min-height:calc(100dvh - 60px)}
+#lado h3{font-size:13px;color:var(--mu);margin:4px 0 6px;font-weight:600}
+.chips{display:flex;flex-direction:column;gap:5px}
+.chip{text-align:left;padding:6px 10px;border-radius:9px;font-size:14px;display:flex;align-items:center;gap:6px}
+.chip span{flex:1}
+.chip.on{background:var(--azc);border-color:var(--az);color:var(--az);font-weight:600}
+.chip .x{color:var(--er);font-weight:700;flex:0}
+#centro{flex:1;min-width:0;display:flex;flex-direction:column;min-height:calc(100dvh - 60px)}
+#conversa{flex:1;padding:10px;display:flex;flex-direction:column;gap:8px}
+.bal{white-space:pre-wrap;border-radius:12px;padding:9px 11px;overflow-wrap:anywhere;max-width:100%}
+.eu{background:var(--azc);align-self:flex-end;max-width:88%}
+.ia{background:var(--pa);border:1px solid var(--li)}
+.ia .ac{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.erro{color:var(--er)}
+.mut{color:var(--mu);font-size:13px}
+#envio{position:sticky;bottom:0;background:var(--bg);padding:6px 10px 10px;border-top:1px solid var(--li)}
+#envio .lin{display:flex;gap:6px;margin-top:6px}
+#envio .lin button{flex:0 0 auto}
+#txt{min-height:56px;max-height:40dvh;resize:vertical}
+#mic.gravando{background:var(--er);border-color:var(--er);color:#fff}
+#anexo{font-size:13px;color:var(--mu);margin-bottom:4px}
+.painel{position:fixed;inset:0;z-index:20;background:var(--pa);display:flex;flex-direction:column}
+.painel[hidden],#pTerm[hidden]{display:none!important}
+.pcab{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--li)}
+.pcab b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcorpo{flex:1;overflow:auto;padding:10px}
+.pbts{display:flex;flex-wrap:wrap;gap:6px;padding:6px 10px;border-bottom:1px solid var(--li)}
+.arv div{padding:7px 6px;border-bottom:1px solid #eef1f4;cursor:pointer;font-size:14px;overflow-wrap:anywhere}
+.arv div:hover{background:var(--azc)}
+#verTxt{width:100%;height:100%;min-height:60dvh;font:12.5px/1.45 ui-monospace,Consolas,monospace;white-space:pre;border:0;padding:6px;resize:none}
+.card{border:1px solid var(--li);border-radius:12px;padding:10px;margin-bottom:10px;background:var(--pa)}
+.card h4{margin:0 0 6px}
+label.lin{display:flex;gap:8px;align-items:center;margin:6px 0}
+label.lin input{width:auto}
+@media (max-width:760px){
+ #lado{display:none}
+ #chipsCel{display:flex!important}
+}
+#chipsCel{display:none;gap:5px;overflow-x:auto;padding:6px 10px 0;scrollbar-width:none}
+#chipsCel .chip{flex:0 0 auto;white-space:nowrap}
+</style></head><body>
+<header>
+ <h1>💬 Chat Leve</h1>
+ <div class="bts">
+  <button id="bProj" title="Ver arquivos do projeto (não gasta IA)">📁</button>
+  <button id="bConv" title="Conversas guardadas">🗂</button>
+  <button id="bNova" title="Nova conversa">➕</button>
+  <button id="bTerm" title="Terminal (Termux ou programa do PC)">⌨️</button>
+  <button id="bVoz" title="Ler as respostas em voz alta">🔇</button>
+  <button id="bCfg" title="Chave, voz e backup">⚙️</button>
+  <button id="bAjuda" title="Manual">❓</button>
+ </div>
+ <div class="st" id="st"></div>
+</header>
+<div id="app">
+ <aside id="lado"><h3>PRONTOS (toque para usar)</h3><div class="chips" id="chips"></div>
+  <p class="mut" style="margin-top:10px">⭐ Para criar um pronto seu: escreva a instrução na caixa e toque ⭐.</p></aside>
+ <main id="centro">
+  <div id="chipsCel"></div>
+  <div id="conversa"></div>
+  <div id="envio">
+   <div id="anexo" hidden></div>
+   <textarea id="txt" placeholder="Escreva ou toque 🎤 para falar"></textarea>
+   <div class="lin">
+    <button class="forte" id="bEnviar" style="flex:1 1 auto">➤ Enviar</button>
+    <button id="mic" title="Falar">🎤</button>
+    <button id="bMaos" title="Conversa por voz: fala, ela responde falando e escuta de novo">🙌</button>
+    <button id="bEstrela" title="Guardar o texto da caixa como pronto">⭐</button>
+   </div>
+  </div>
+ </main>
+</div>
+
+<!-- 📁 projeto -->
+<div class="painel" id="pProj" hidden>
+ <div class="pcab"><b>📁 Arquivos do projeto (nada vai para a IA sozinho)</b><button id="pProjX">✕</button></div>
+ <div class="pbts" style="flex-direction:column">
+  <div style="display:flex;gap:6px;width:100%"><input id="repo" placeholder="dono/repositório ou link do GitHub"><button class="forte" id="bRepo">Abrir</button></div>
+  <div style="display:flex;gap:6px;width:100%"><input id="filtro" placeholder="🔎 filtrar por nome"><button id="bLocal" title="Abrir arquivo ou .zip do aparelho">📎 Do aparelho</button><input type="file" id="arqLocal" hidden multiple></div>
+  <div class="mut" id="repoSt"></div>
+ </div>
+ <div class="pcorpo arv" id="arvore"></div>
+</div>
+
+<!-- 👁 ver arquivo -->
+<div class="painel" id="pVer" hidden>
+ <div class="pcab"><b id="verNome"></b><span class="mut" id="verInfo"></span><button id="pVerX">✕</button></div>
+ <div class="pbts">
+  <button class="forte" id="vInteiro">➡ Mandar inteiro</button>
+  <button id="vSel">➡ Mandar só o selecionado</button>
+  <button id="vCopiar">📋 Copiar</button>
+  <button id="vBaixar">⬇ Baixar</button>
+ </div>
+ <p class="mut" style="margin:6px 10px 0">Para mandar um pedaço: marque o trecho com o dedo (ou mouse) e toque "só o selecionado". Vai para a caixa — você confere e envia.</p>
+ <div class="pcorpo"><textarea id="verTxt" readonly spellcheck="false"></textarea></div>
+</div>
+
+<!-- ⚙️ -->
+<div class="painel" id="pCfg" hidden>
+ <div class="pcab"><b>⚙️ Ajustes</b><button id="pCfgX">✕</button></div>
+ <div class="pcorpo">
+  <div class="card"><h4>🔑 Chave da IA <span class="mut" id="kSt"></span></h4>
+   <p class="mut">Fica só neste aparelho. Nunca cole a chave em conversas. Grátis: Gemini (aistudio.google.com — AIza ou AQ.), Groq (gsk_), OpenRouter (sk-or-). Sem chave: Ollama ligado no PC/Termux.</p>
+   <input id="chave" type="password" placeholder="Cole uma chave e toque Guardar" autocomplete="off">
+   <div style="display:flex;gap:6px;margin-top:6px"><button class="forte" id="bChave">💾 Guardar</button><button id="bApagaCh">🗑 Apagar chaves</button></div>
+   <p class="mut" style="margin:8px 0 2px">Qual IA usar</p>
+   <select id="prov"></select>
+   <p class="mut" style="margin:8px 0 2px">Modelo (vazio = automático)</p>
+   <input id="modelo" placeholder="automático">
+   <p class="mut" style="margin:8px 0 2px">Endereço do Ollama</p>
+   <input id="ollamaUrl" placeholder="http://127.0.0.1:11434">
+   <p class="mut" style="margin:8px 0 2px">Quantas mensagens antigas vão junto (menos = mais barato)</p>
+   <select id="memo"><option>4</option><option>8</option><option>12</option><option>20</option></select>
+  </div>
+  <div class="card"><h4>🔊 Voz</h4>
+   <select id="voz"></select>
+   <p class="mut" style="margin:6px 0 2px">Velocidade</p><input type="range" id="vel" min="0.7" max="1.5" step="0.05">
+   <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button id="bTesteVoz">▶ Ouvir teste</button><button id="bLigaVoz" title="Instala (1ª vez) e liga o servidorzinho de voz no Termux">🗣 Ligar a voz pelo terminal</button></div><p class="mut" id="vozSt"></p>
+   <p class="mut">🗣 = a voz Francisco do AI Studio: no <b>programa do PC</b> já vem ligada; no <b>celular</b> toque "🗣 Ligar a voz pelo terminal" (precisa do Termux com ttyd). 🌐 = voz da Microsoft (a Francisca do Edge) pela internet, grátis e sem chave — funciona em qualquer lugar com internet. Se não responder, ele usa a voz do aparelho (📱). No celular, a melhor 📱 costuma ser "pt-br-x-pte-local". No PC, a "Francisca" natural (Microsoft Francisca Online) aparece abrindo este arquivo no <b>Edge</b>.</p>
+   <label class="lin"><input type="checkbox" id="micIA"> 🎤 Usar a IA para entender a fala (quando o microfone do aparelho não funciona — ex.: no programa do PC). Gasta um pouco.</label>
+  </div>
+  <div class="card"><h4>📁 GitHub (opcional)</h4>
+   <p class="mut">Só para repositório PRIVADO. Fica só neste aparelho.</p>
+   <input id="ghToken" type="password" placeholder="token do GitHub (ghp_… ou github_pat_…)" autocomplete="off">
+   <div style="display:flex;gap:6px;margin-top:6px"><button id="bGh">💾 Guardar token</button><button id="bGhX">🗑 Apagar token</button></div>
+  </div>
+  <div class="card"><h4>💾 Backup</h4>
+   <p class="mut">Leva conversas, prontos e ajustes. <b>As chaves NÃO vão no backup.</b></p>
+   <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="forte" id="bExp">⬇ Exportar</button><button id="bImp">⬆ Importar</button><input type="file" id="arqImp" accept=".json,application/json" hidden></div>
+  </div>
+ </div>
+</div>
+
+<!-- 🗂 conversas -->
+<div id="pTerm" hidden style="position:fixed;left:0;right:0;bottom:0;height:42dvh;z-index:15;background:var(--pa);border-top:2px solid var(--az);display:flex;flex-direction:column">
+ <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:5px 8px;border-bottom:1px solid var(--li)">
+  <b style="font-size:14px">⌨️</b><span class="mut" id="tSt">desligado</span><span style="flex:1"></span>
+  <button class="peq" id="tLigar">🔌 Ligar</button><button class="peq" id="tIA" title="Mandar o que apareceu para a caixa da IA">🤖 Mostrar à IA</button><button class="peq" id="tC">⏹ Ctrl+C</button><button class="peq" id="tLimpar">🧽</button><button class="peq" id="tCheio">⤢</button><button class="peq" id="tX">✕</button>
+ </div>
+ <pre id="tSaida" style="flex:1;margin:0;overflow:auto;padding:8px;font:12.5px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;background:var(--bg)"></pre>
+ <div style="display:flex;gap:6px;padding:6px 8px"><input id="tLinha" placeholder="comando e Enter" autocomplete="off" autocapitalize="off" spellcheck="false" style="font-family:ui-monospace,Consolas,monospace"><button class="forte" id="tRodar">▶</button></div>
+ <details style="padding:0 8px 6px" class="mut"><summary>❓ Como ligar</summary>Celular (Termux), uma vez: <code>pkg install ttyd</code>. Para ligar: <code>ttyd -W -p 7681 bash</code> e deixe o Termux aberto → 🔌 Ligar. No programa do PC (jurídico, Laboratório) ele já liga sozinho.</details>
+</div>
+<div class="painel" id="pConv" hidden>
+ <div class="pcab"><b>🗂 Conversas guardadas</b><button id="pConvX">✕</button></div>
+ <div class="pcorpo arv" id="listaConv"></div>
+</div>
+
+<!-- ❓ -->
+<div class="painel" id="pAjuda" hidden>
+ <div class="pcab"><b>❓ Manual rápido</b><button id="pAjudaX">✕</button></div>
+ <div class="pcorpo" style="max-width:720px">
+  <p><b>1. Chave:</b> ⚙️ → cole a chave → 💾. Gemini grátis em aistudio.google.com.</p>
+  <p><b>2. Conversar:</b> escreva e ➤ Enviar. Ou 🎤 para falar. <b>🙌</b> = conversa por voz: você fala, ela responde falando e volta a escutar sozinha. Toque 🙌 de novo para parar.</p>
+  <p><b>3. Prontos</b> (do lado, ou em cima no celular): mudam o jeito da IA. "💬 Livre" não manda nada escondido. ⭐ guarda a instrução da caixa como pronto seu.</p>
+  <p><b>4. 📁 Projeto:</b> abra um repositório do GitHub (ou um arquivo/zip do aparelho). Toque no arquivo para VER inteiro — <b>não gasta IA</b>. Se quiser, mande inteiro ou só o trecho marcado para a caixa.</p>
+  <p><b>5. 🔊</b> liga/desliga a leitura das respostas. A voz se escolhe em ⚙️.</p>
+  <p><b>6. Tudo se salva sozinho</b> neste aparelho. ➕ começa outra conversa (a antiga fica em 🗂). ⚙️ → 💾 Backup exporta e importa.</p>
+  <h4>Em último caso (se der erro)</h4>
+  <ul>
+   <li><b>Erro 400</b>: a chave ou o modelo não serve. Em ⚙️ apague o modelo (fica automático) e tente de novo. Se for chave nova "AQ.", confira se copiou inteira.</li>
+   <li><b>Erro 429</b>: acabou o limite grátis por agora. Espere um pouco ou ponha outra chave (Groq).</li>
+   <li><b>"bloqueou a saída"</b>: o lugar onde abriu não deixa ir à internet. Abra o arquivo direto no Chrome.</li>
+   <li><b>🎤 não escuta</b> (no PC/programa): ⚙️ → marque "Usar a IA para entender a fala".</li>
+   <li><b>Ollama</b>: precisa estar ligado (no Termux: <code>ollama serve</code>).</li>
+  </ul>
+  <p class="mut">Chat Leve 20/12-D · um arquivo só · sem servidor.</p>
+ </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ---------- guardar (memória do aparelho; se bloqueada, temporária) ---------- */
+const MEM={};let memOk=true;try{localStorage.setItem('cl:t','1');localStorage.removeItem('cl:t')}catch(e){memOk=false}
+const G={get(k,d){try{const v=memOk?localStorage.getItem('cl:'+k):MEM[k];return v==null?d:JSON.parse(v)}catch(e){return d}},
+ set(k,v){const s=JSON.stringify(v);try{if(memOk)localStorage.setItem('cl:'+k,s);else MEM[k]=s}catch(e){aviso('⚠ Memória do aparelho cheia: exporte um backup e apague conversas antigas.')}}};
+function aviso(t,erro){$('#st').textContent=t;$('#st').style.color=erro?'var(--er)':'';clearTimeout(aviso.t);aviso.t=setTimeout(status,erro?9000:4000)}
+/* ---------- IAs ---------- */
+const PROV={
+ gemini:{nome:'Gemini',re:/^(AIza|AQ\.)/,mod:'gemini-2.5-flash'},
+ groq:{nome:'Groq',re:/^gsk_/,mod:'llama-3.3-70b-versatile',url:'https://api.groq.com/openai/v1/chat/completions'},
+ openrouter:{nome:'OpenRouter',re:/^sk-or-/,mod:'meta-llama/llama-3.3-70b-instruct:free',url:'https://openrouter.ai/api/v1/chat/completions'},
+ ollama:{nome:'Ollama (sem chave)',re:/^$/,mod:''}};
+const chaves=()=>G.get('chaves',{});
+function provAtual(){const p=G.get('prov','');if(p&&(p==='ollama'||chaves()[p]))return p;const k=chaves();return['gemini','groq','openrouter'].find(x=>k[x])||'ollama'}
+function status(){const p=provAtual();$('#st').style.color='';$('#st').textContent=(p==='ollama'&&!Object.keys(chaves()).length?'Sem chave: usando Ollama (ponha uma chave em ⚙️) · ':'IA: '+PROV[p].nome+' · ')+'tudo se salva sozinho'+(memOk?'':' (⚠ este lugar não guarda: exporte backup)')}
+const FIXOS=[
+ {id:'livre',nome:'💬 Livre',p:''},
+ {id:'direito',nome:'⚖️ Direito',p:'Você ajuda um advogado brasileiro (OAB/MG). Responda direto, citando a lei (artigo e diploma). Nunca invente jurisprudência, súmula, número de processo, relator ou data; se não souber, diga e indique onde conferir.'},
+ {id:'codigo',nome:'💻 Código',p:'Você ajuda com código. Responda curto. Quando mudar código, mostre o arquivo inteiro já pronto, sem pedir para a pessoa trocar pedaços.'},
+ {id:'resumir',nome:'📋 Resumir',p:'Resuma o texto em tópicos curtos, em português simples.'},
+ {id:'corrigir',nome:'✏️ Corrigir texto',p:'Corrija português e clareza do texto, mantendo o sentido. Devolva só o texto corrigido.'},
+ {id:'apoio',nome:'💛 Apoio',p:'Converse com acolhimento, simples e curto, sem julgar, uma pergunta de cada vez. Se a pessoa falar em se machucar ou não querer viver, peça com carinho para ligar para o CVV (188, grátis, 24h, cvv.org.br) e chamar alguém de confiança agora.'}];
+let meus=G.get('prontos',[]);
+const todos=()=>FIXOS.concat(meus);
+let conv=G.get('atual',null)||nova();
+function nova(){return{id:'c'+Date.now(),titulo:'',pronto:'livre',msgs:[]}}
+function salvarConv(){G.set('atual',conv)}
+function arquivarConv(){if(!conv.msgs.length)return;const l=G.get('conversas',[]).filter(c=>c.id!==conv.id);l.unshift(conv);G.set('conversas',l.slice(0,40))}
+/* ---------- prontos ---------- */
+function desenharProntos(){
+ const html=todos().map(p=>'<button class="chip'+(p.id===conv.pronto?' on':'')+'" data-p="'+esc(p.id)+'"><span>'+esc(p.nome)+'</span>'+(p.meu?'<b class="x" data-x="'+esc(p.id)+'" title="Apagar">✕</b>':'')+'</button>').join('');
+ $('#chips').innerHTML=html;$('#chipsCel').innerHTML=html;}
+function cliqueChip(e){const x=e.target.closest('[data-x]');if(x){e.stopPropagation();const p=meus.find(m=>m.id===x.dataset.x);if(p&&confirm('Apagar o pronto "'+p.nome+'"?')){meus=meus.filter(m=>m!==p);G.set('prontos',meus);if(conv.pronto===p.id)conv.pronto='livre';salvarConv();desenharProntos()}return}
+ const b=e.target.closest('[data-p]');if(!b)return;conv.pronto=b.dataset.p;salvarConv();desenharProntos();aviso('Pronto: '+(todos().find(p=>p.id===conv.pronto)||{}).nome)}
+$('#chips').onclick=cliqueChip;$('#chipsCel').onclick=cliqueChip;
+$('#bEstrela').onclick=()=>{const t=$('#txt').value.trim();if(!t)return alert('Escreva na caixa a instrução que quer guardar (ex.: "Responda como especialista em INSS, em tópicos").');
+ const n=prompt('Nome curto do pronto:',t.slice(0,22));if(!n)return;meus.push({id:'m'+Date.now(),nome:'⭐ '+n.trim(),p:t,meu:true});G.set('prontos',meus);conv.pronto=meus[meus.length-1].id;salvarConv();$('#txt').value='';desenharProntos()};
+/* ---------- conversa ---------- */
+function limpaFala(t){return String(t).replace(/```[\s\S]*?```/g,' (código na tela) ').replace(/[*_#>`|]/g,'').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/https?:\/\/\S+/g,'link').trim()}
+function desenhar(){
+ const c=$('#conversa');
+ c.innerHTML=conv.msgs.length?'':'<p class="mut">Comece a conversa. Escolha um pronto '+(innerWidth>760?'ao lado':'acima')+' se quiser.</p>';
+ conv.msgs.forEach((m,i)=>c.appendChild(balao(m,i)));
+ c.lastElementChild&&c.lastElementChild.scrollIntoView({block:'end'});}
+function balao(m,i){const d=document.createElement('div');d.className='bal '+(m.eu?'eu':'ia')+(m.erro?' erro':'');d.textContent=m.t;
+ if(!m.eu&&!m.erro){const a=document.createElement('div');a.className='ac';
+  const blocos=[...String(m.t).matchAll(/```[^\n]*\n([\s\S]*?)```/g)].map(x=>x[1].trim()).filter(Boolean);
+  a.innerHTML='<button class="peq" data-a="cp">📋 Copiar</button><button class="peq" data-a="ouvir">🔊 Ouvir</button><button class="peq" data-a="usar">↩ Para a caixa</button>'+blocos.map((b,k)=>'<button class="peq" data-a="term" data-k="'+k+'" title="Mandar este código ao terminal (sem IA)">▶ Terminal'+(blocos.length>1?' '+(k+1):'')+'</button>').join('');
+  a.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='cp')copiar(m.t,b);if(b.dataset.a==='ouvir')falar(m.t,true);if(b.dataset.a==='usar'){$('#txt').value=m.t;$('#txt').focus()}if(b.dataset.a==='term')tRodar(blocos[+b.dataset.k])};d.appendChild(a)}
+ if(m.eu&&m.anexo){const s=document.createElement('div');s.className='mut';s.textContent='📎 '+m.anexo;d.appendChild(s)}
+ return d}
+async function copiar(t,b){try{await navigator.clipboard.writeText(t)}catch(e){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove()}if(b){const o=b.textContent;b.textContent='✅';setTimeout(()=>b.textContent=o,1200)}}
+function explicar(st,msg){msg=String(msg||'');
+ if(/Failed to fetch|NetworkError|Load failed/i.test(msg))return provAtual()==='ollama'?'Não achei o Ollama ligado ('+ollamaUrl()+'). Ligue o Ollama ou ponha uma chave em ⚙️.':'Sem internet, ou o lugar onde o chat está aberto bloqueou a saída. Abra direto no Chrome.';
+ if(st===400)return 'Erro 400 (pedido recusado): '+msg+'\n→ Em ⚙️ deixe o MODELO vazio (automático). Se persistir, a chave pode estar incompleta.';
+ if(st===401||st===403)return 'A chave foi recusada ('+st+'). Confira em ⚙️ se copiou inteira.';
+ if(st===429)return 'Limite grátis acabou por agora (429). Espere um pouco ou use outra chave.';
+ return 'Erro '+(st||'')+': '+msg}
+const ollamaUrl=()=>(G.get('ollama','')||'http://127.0.0.1:11434').replace(/\/+$/,'');
+async function perguntarIA(msgs,sys){
+ const p=provAtual(),k=chaves()[p],mod=(G.get('modelo','').trim()||PROV[p].mod);
+ // só o que importa: últimas N mensagens, alternando, sem vazias (evita erro 400)
+ const n=+G.get('memo',8);let h=msgs.filter(m=>!m.erro&&m.t&&m.t.trim()).slice(-n);
+ while(h.length&&!h[0].eu)h.shift();
+ const junto=[];h.forEach(m=>{const l=junto[junto.length-1];if(l&&!!l.eu===!!m.eu)l.t+='\n\n'+m.t;else junto.push({eu:m.eu,t:m.t})});
+ if(p==='gemini'){
+  const corpo={contents:junto.map(m=>({role:m.eu?'user':'model',parts:[{text:m.t}]}))};if(sys)corpo.systemInstruction={parts:[{text:sys}]};
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(mod)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify(corpo)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw{st:r.status,msg:(j.error&&j.error.message)||r.statusText};
+  const c=(j.candidates||[])[0];if(!c||!c.content||!c.content.parts)throw{st:0,msg:'a IA não respondeu (bloqueio dela ou resposta vazia). Escreva de outro jeito.'};
+  return c.content.parts.map(x=>x.text||'').join('')}
+ const url=p==='ollama'?ollamaUrl()+'/v1/chat/completions':PROV[p].url;
+ let modelo=mod;if(p==='ollama'&&!modelo){const t=await fetch(ollamaUrl()+'/api/tags').then(r=>r.json()).catch(()=>({models:[]}));modelo=((t.models||[])[0]||{}).name;if(!modelo)throw{st:0,msg:'Failed to fetch'}}
+ const h2={'Content-Type':'application/json'};if(k)h2.Authorization='Bearer '+k;
+ const r=await fetch(url,{method:'POST',headers:h2,body:JSON.stringify({model:modelo,messages:(sys?[{role:'system',content:sys}]:[]).concat(junto.map(m=>({role:m.eu?'user':'assistant',content:m.t})))})});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw{st:r.status,msg:(j.error&&(j.error.message||j.error))||r.statusText};
+ return j.choices[0].message.content}
+let ocupado=false;
+async function enviar(){
+ const t=$('#txt').value.trim();if(!t&&!anexo)return;if(ocupado)return;
+ const texto=anexo?(t?t+'\n\n':'')+anexo.texto:t;
+ conv.msgs.push({eu:1,t:texto,anexo:anexo&&anexo.nome,q:Date.now()});if(!conv.titulo)conv.titulo=(t||anexo.nome).slice(0,50);
+ $('#txt').value='';limparAnexo();salvarConv();desenhar();
+ ocupado=true;$('#bEnviar').disabled=true;$('#bEnviar').textContent='⏳ Pensando…';
+ const pr=todos().find(p=>p.id===conv.pronto)||FIXOS[0];
+ try{const r=await perguntarIA(conv.msgs,pr.p);conv.msgs.push({t:r,q:Date.now()});salvarConv();desenhar();if(vozLigada||maos)await falar(r)}
+ catch(e){conv.msgs.push({t:'❌ '+explicar(e.st,e.msg||e.message),erro:1,q:Date.now()});salvarConv();desenhar();maos=false;marcaMaos()}
+ ocupado=false;$('#bEnviar').disabled=false;$('#bEnviar').textContent='➤ Enviar';
+ if(maos)setTimeout(()=>ouvir(true),400)}
+$('#bEnviar').onclick=enviar;
+$('#txt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();enviar()}});
+$('#bNova').onclick=()=>{if(!conv.msgs.length)return;arquivarConv();const p=conv.pronto;conv=nova();conv.pronto=p;salvarConv();desenhar();aviso('➕ Conversa nova. A anterior está em 🗂.')};
+$('#bConv').onclick=()=>{arquivarConv();const l=G.get('conversas',[]);
+ $('#listaConv').innerHTML=l.length?l.map(c=>'<div data-c="'+c.id+'">'+esc(c.titulo||'(sem título)')+' <span class="mut">· '+c.msgs.length+' msg · '+new Date((c.msgs[0]||{}).q||0).toLocaleDateString('pt-BR')+'</span> <button class="peq" data-del="'+c.id+'" style="float:right">🗑</button></div>').join(''):'<p class="mut">Nenhuma ainda.</p>';
+ $('#pConv').hidden=false};
+$('#listaConv').onclick=e=>{const d=e.target.closest('[data-del]');const l=G.get('conversas',[]);
+ if(d){if(confirm('Apagar esta conversa?')){G.set('conversas',l.filter(c=>c.id!==d.dataset.del));if(conv.id===d.dataset.del){conv=nova();salvarConv();desenhar()}$('#bConv').onclick()}return}
+ const c=e.target.closest('[data-c]');if(!c)return;const x=l.find(y=>y.id===c.dataset.c);if(x){conv=x;salvarConv();desenhar();desenharProntos();$('#pConv').hidden=true}};
+/* ---------- 📎 anexo (vai junto só quando enviar) ---------- */
+let anexo=null;
+function porAnexo(nome,texto){anexo={nome,texto};$('#anexo').hidden=false;$('#anexo').innerHTML='📎 '+esc(nome)+' · ~'+Math.round(texto.length/4)+' tokens vão junto <button class="peq" id="anX">✕ tirar</button>';$('#anX').onclick=limparAnexo}
+function limparAnexo(){anexo=null;$('#anexo').hidden=true}
+/* ---------- 🔊 voz (grátis, do aparelho) ---------- */
+let vozLigada=G.get('falar',false),maos=false;
+const ss=window.speechSynthesis;
+function vozes(){return ss?ss.getVoices().filter(v=>/^pt/i.test(v.lang)):[]}
+function nota(v){const n=(v.name+' '+v.voiceURI).toLowerCase();let s=0;if(/francisca/.test(n))s+=80;if(/francisco/.test(n))s+=60;if(/natural|online|neural/.test(n))s+=30;if(/pt-br-x-pte/.test(n))s+=50;if(/antonio|thalita/.test(n))s+=20;if(/br/i.test(v.lang))s+=10;return s}
+function escolherVoz(){const l=vozes(),nome=G.get('voz','').replace(/^(edge|loc):.*/,'');return l.find(v=>v.name===nome)||l.sort((a,b)=>nota(b)-nota(a))[0]}
+const NUVEM=[['loc:pt-BR-FranciscoNeural','🗣 Francisco (terminal / programa do PC)'],['loc:pt-BR-FranciscaNeural','🗣 Francisca (terminal / programa do PC)'],['loc:pt-BR-AntonioNeural','🗣 Antonio (terminal / programa do PC)'],['edge:pt-BR-FranciscaNeural','🌐 Francisca (Microsoft, pela internet)'],['edge:pt-BR-AntonioNeural','🌐 Antonio (Microsoft, pela internet)'],['edge:pt-BR-ThalitaMultilingualNeural','🌐 Thalita (Microsoft, pela internet)']];
+function encherVozes(){const l=vozes().sort((a,b)=>nota(b)-nota(a)),s=$('#voz'),e=escolherVoz(),nome=G.get('voz','');s.innerHTML=NUVEM.map(([v,n])=>'<option value="'+v+'"'+(nome===v?' selected':'')+'>'+n+'</option>').join('')+(l.length?l.map(v=>'<option value="'+esc(v.name)+'"'+(!/^(edge|loc):/.test(nome)&&e&&v.name===e.name?' selected':'')+'>📱 '+esc(v.name)+'</option>').join(''):'<option value="">(este aparelho não tem voz em português)</option>')}
+/* 🌐 voz da Microsoft (a mesma do Edge "Ler em voz alta"), pedida direto pela internet. Grátis, sem chave. */
+async function gecToken(){let t=Date.now()/1000+11644473600;t-=t%300;const s=BigInt(Math.round(t))*10000000n+'6A5AA1D4EAFF4E9FB37E23D68491D6F4';const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase()}
+function edgeAudio(texto,voz){return new Promise(async(ok,no)=>{let ws,pedacos=[],fim=false;const id=()=>crypto.getRandomValues(new Uint32Array(4)).join('').slice(0,32).padEnd(32,'0');
+ try{ws=new WebSocket('wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken=6A5AA1D4EAFF4E9FB37E23D68491D6F4&Sec-MS-GEC='+await gecToken()+'&Sec-MS-GEC-Version=1-130.0.2849.68&ConnectionId='+id())}catch(e){return no(e)}
+ ws.binaryType='arraybuffer';const tm=setTimeout(()=>{try{ws.close()}catch(e){}no(new Error('a voz da internet não respondeu'))},15000);
+ const data=new Date().toString();const vel=Math.round((+G.get('vel',1)-1)*100);
+ ws.onopen=()=>{ws.send('X-Timestamp:'+data+'\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}');
+  const x=texto.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  ws.send('X-RequestId:'+id()+'\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:'+data+'Z\r\nPath:ssml\r\n\r\n<speak version=\'1.0\' xmlns=\'http://www.w3.org/2001/10/synthesis\' xml:lang=\'pt-BR\'><voice name=\''+voz+'\'><prosody pitch=\'+0Hz\' rate=\''+(vel>=0?'+':'')+vel+'%\' volume=\'+0%\'>'+x+'</prosody></voice></speak>')};
+ ws.onmessage=e=>{if(typeof e.data==='string'){if(e.data.includes('Path:turn.end')){fim=true;clearTimeout(tm);ws.close();pedacos.length?ok(new Blob(pedacos,{type:'audio/mpeg'})):no(new Error('veio sem áudio'))}return}
+  const u=new Uint8Array(e.data),n=(u[0]<<8)|u[1];if(new TextDecoder().decode(u.subarray(2,2+n)).includes('Path:audio'))pedacos.push(u.subarray(2+n))};
+ ws.onerror=()=>{clearTimeout(tm);no(new Error('a voz da internet foi bloqueada neste lugar'))};
+ ws.onclose=()=>{if(!fim){clearTimeout(tm);no(new Error('a voz da internet fechou sem falar'))}}})}
+let tocando=null;
+async function falarNuvem(txt,voz){const partes=txt.match(/[^]{1,1500}(?:[.!?\n]|$)/g)||[txt];let prox=edgeAudio(partes[0],voz);
+ for(let i=0;i<partes.length;i++){const blob=await prox;if(i+1<partes.length)prox=edgeAudio(partes[i+1],voz);if(!tocando&&i>0)return;
+  await new Promise(ok=>{const a=new Audio(URL.createObjectURL(blob));tocando=a;a.onended=a.onerror=()=>{URL.revokeObjectURL(a.src);ok()};a.play().catch(ok)})}}
+/* 🗣 voz do terminal: o servidorzinho de voz em http://127.0.0.1:7790 (o mesmo do AI Studio).
+   No programa do PC ele já vem ligado. No celular: ⚙️ → 🗣 Ligar a voz pelo terminal (Termux). */
+const VOZ_PY='IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwojIC0qLSBjb2Rpbmc6IHV0Zi04IC0qLQoiIiIK8J+XoyBWb3ogRnJhbmNpc2NvIOKAlCBzZXJ2aWRvcnppbmhvIGRlIHZveiBHUsOBVElTIChhIG1lc21hIHZveiBkbyBqdXLDrWRpY28gYW50aWdvKS4KClVzYSBvIGxlaXRvciBkZSB2b3ogZG8gTWljcm9zb2Z0IEVkZ2UgKHBhY290ZSBlZGdlLXR0cyksIHF1ZSDDqSBncsOhdGlzIGUgbsOjbyBwZWRlIGNoYXZlLgpPcyBzZXVzIGFwcHMgKEFzc2lzdGVudGUgSnVyw61kaWNvLCBNZXUgQ2hhdOKApikgbWFuZGFtIG8gdGV4dG8gcGFyYSBjw6EgZSByZWNlYmVtIG8gw6F1ZGlvLgoKQ09NTyBMSUdBUgogIE5vIGNlbHVsYXIgKFRlcm11eCksIHVtYSB2ZXogc8OzOgogICAgICBwa2cgaW5zdGFsbCBweXRob24KICAgICAgcGlwIGluc3RhbGwgZWRnZS10dHMKICBEZXBvaXMsIHNlbXByZSBxdWUgcXVpc2VyIGEgdm96OgogICAgICBweXRob24gdm96LWZyYW5jaXNjby5weQoKICBObyBjb21wdXRhZG9yIChXaW5kb3dzKSwgdW1hIHZleiBzw7M6IGluc3RhbGUgbyBQeXRob24gKHB5dGhvbi5vcmcsIG1hcnF1ZSAiQWRkIHRvIFBBVEgiKSBlIHJvZGUKICAgICAgcGlwIGluc3RhbGwgZWRnZS10dHMKICBEZXBvaXM6CiAgICAgIHB5dGhvbiB2b3otZnJhbmNpc2NvLnB5CgogIERlaXhlIGEgamFuZWxhIGFiZXJ0YS4gTm8gYXBwOiDimpnvuI8gQ29uZmlnIOKGkiBWb3og4oaSICJGcmFuY2lzY28gKGdyw6F0aXMpIiDihpIg8J+nqiBUZXN0YXIuCgpQcmVjaXNhIGRlIGludGVybmV0IChhIHZveiDDqSBmZWl0YSBubyBzZXJ2aWRvciBkYSBNaWNyb3NvZnQpLiBTw7MgYWNlaXRhIHBlZGlkb3MgZGVzdGUgYXBhcmVsaG8uCiIiIgppbXBvcnQgYXN5bmNpbywganNvbiwgc3lzLCB0aHJlYWRpbmcKZnJvbSBodHRwLnNlcnZlciBpbXBvcnQgVGhyZWFkaW5nSFRUUFNlcnZlciwgQmFzZUhUVFBSZXF1ZXN0SGFuZGxlcgpmcm9tIHVybGxpYi5wYXJzZSBpbXBvcnQgdXJscGFyc2UsIHBhcnNlX3FzCgpQT1JUQSA9IDc3OTAKVk9aX1BBRFJBTyA9ICJwdC1CUi1GcmFuY2lzY29OZXVyYWwiClJFU0VSVkFTID0gWyJwdC1CUi1BbnRvbmlvTmV1cmFsIiwgInB0LUJSLUZyYW5jaXNjYU5ldXJhbCIsICJwdC1CUi1UaGFsaXRhTmV1cmFsIl0KCnRyeToKICAgIGltcG9ydCBlZGdlX3R0cwpleGNlcHQgSW1wb3J0RXJyb3I6CiAgICBwcmludCgiXG7imqAgRmFsdGEgbyBwYWNvdGUgZGEgdm96LiBSb2RlIGFudGVzOlxuICAgIHBpcCBpbnN0YWxsIGVkZ2UtdHRzXG4iKQogICAgc3lzLmV4aXQoMSkKCl92b3plcyA9IE5vbmUKCgphc3luYyBkZWYgX2xpc3RhcigpOgogICAgZ2xvYmFsIF92b3plcwogICAgaWYgX3ZvemVzIGlzIE5vbmU6CiAgICAgICAgdG9kYXMgPSBhd2FpdCBlZGdlX3R0cy5saXN0X3ZvaWNlcygpCiAgICAgICAgX3ZvemVzID0gW3ZbIlNob3J0TmFtZSJdIGZvciB2IGluIHRvZGFzIGlmIHYuZ2V0KCJMb2NhbGUiLCAiIikuc3RhcnRzd2l0aCgicHQtIildCiAgICByZXR1cm4gX3ZvemVzCgoKYXN5bmMgZGVmIF9mYWxhcih0ZXh0bywgdm96LCB2ZWxvY2lkYWRlLCB0b20pOgogICAgdGVudGF0aXZhcyA9IFt2b3pdICsgW3YgZm9yIHYgaW4gUkVTRVJWQVMgaWYgdiAhPSB2b3pdCiAgICB1bHRpbW8gPSBOb25lCiAgICBmb3IgdiBpbiB0ZW50YXRpdmFzOgogICAgICAgIHRyeToKICAgICAgICAgICAgY29tID0gZWRnZV90dHMuQ29tbXVuaWNhdGUodGV4dG8sIHYsIHJhdGU9dmVsb2NpZGFkZSwgcGl0Y2g9dG9tKQogICAgICAgICAgICBwYXJ0ZXMgPSBbXQogICAgICAgICAgICBhc3luYyBmb3IgcGVkYWNvIGluIGNvbS5zdHJlYW0oKToKICAgICAgICAgICAgICAgIGlmIHBlZGFjb1sidHlwZSJdID09ICJhdWRpbyI6CiAgICAgICAgICAgICAgICAgICAgcGFydGVzLmFwcGVuZChwZWRhY29bImRhdGEiXSkKICAgICAgICAgICAgaWYgcGFydGVzOgogICAgICAgICAgICAgICAgcmV0dXJuIGIiIi5qb2luKHBhcnRlcyksIHYKICAgICAgICBleGNlcHQgRXhjZXB0aW9uIGFzIGU6ICAjIHZveiBxdWUgbsOjbyBleGlzdGUsIGludGVybmV0IGNhaXXigKYKICAgICAgICAgICAgdWx0aW1vID0gZQogICAgcmFpc2UgUnVudGltZUVycm9yKCJuw6NvIGNvbnNlZ3VpIGdlcmFyIGEgdm96OiAlcyIgJSB1bHRpbW8pCgoKY2xhc3MgVm96KEJhc2VIVFRQUmVxdWVzdEhhbmRsZXIpOgogICAgZGVmIF9jYWJlY2FsaG9zKHNlbGYsIGNvZGlnbywgdGlwbyk6CiAgICAgICAgc2VsZi5zZW5kX3Jlc3BvbnNlKGNvZGlnbykKICAgICAgICBzZWxmLnNlbmRfaGVhZGVyKCJDb250ZW50LVR5cGUiLCB0aXBvKQogICAgICAgIHNlbGYuc2VuZF9oZWFkZXIoIkFjY2Vzcy1Db250cm9sLUFsbG93LU9yaWdpbiIsICIqIikKICAgICAgICBzZWxmLnNlbmRfaGVhZGVyKCJBY2Nlc3MtQ29udHJvbC1BbGxvdy1IZWFkZXJzIiwgIioiKQogICAgICAgIHNlbGYuc2VuZF9oZWFkZXIoIkFjY2Vzcy1Db250cm9sLUFsbG93LU1ldGhvZHMiLCAiR0VULCBQT1NULCBPUFRJT05TIikKICAgICAgICBzZWxmLnNlbmRfaGVhZGVyKCJBY2Nlc3MtQ29udHJvbC1BbGxvdy1Qcml2YXRlLU5ldHdvcmsiLCAidHJ1ZSIpCiAgICAgICAgc2VsZi5zZW5kX2hlYWRlcigiQ2FjaGUtQ29udHJvbCIsICJuby1zdG9yZSIpCiAgICAgICAgc2VsZi5lbmRfaGVhZGVycygpCgogICAgZGVmIGRvX09QVElPTlMoc2VsZik6CiAgICAgICAgc2VsZi5fY2FiZWNhbGhvcygyMDQsICJ0ZXh0L3BsYWluIikKCiAgICBkZWYgX2pzb24oc2VsZiwgY29kaWdvLCBvYmopOgogICAgICAgIHNlbGYuX2NhYmVjYWxob3MoY29kaWdvLCAiYXBwbGljYXRpb24vanNvbjsgY2hhcnNldD11dGYtOCIpCiAgICAgICAgc2VsZi53ZmlsZS53cml0ZShqc29uLmR1bXBzKG9iaiwgZW5zdXJlX2FzY2lpPUZhbHNlKS5lbmNvZGUoInV0Zi04IikpCgogICAgZGVmIF9wZWRpZG8oc2VsZik6CiAgICAgICAgdSA9IHVybHBhcnNlKHNlbGYucGF0aCkKICAgICAgICBxID0ge2s6IHZbMF0gZm9yIGssIHYgaW4gcGFyc2VfcXModS5xdWVyeSkuaXRlbXMoKX0KICAgICAgICBpZiBzZWxmLmNvbW1hbmQgPT0gIlBPU1QiOgogICAgICAgICAgICBuID0gaW50KHNlbGYuaGVhZGVycy5nZXQoIkNvbnRlbnQtTGVuZ3RoIikgb3IgMCkKICAgICAgICAgICAgaWYgbjoKICAgICAgICAgICAgICAgIHRyeToKICAgICAgICAgICAgICAgICAgICBxLnVwZGF0ZShqc29uLmxvYWRzKHNlbGYucmZpbGUucmVhZChuKS5kZWNvZGUoInV0Zi04IikpKQogICAgICAgICAgICAgICAgZXhjZXB0IEV4Y2VwdGlvbjoKICAgICAgICAgICAgICAgICAgICBwYXNzCiAgICAgICAgcmV0dXJuIHUucGF0aCwgcQoKICAgIGRlZiBkb19HRVQoc2VsZik6CiAgICAgICAgc2VsZi5fdHJhdGFyKCkKCiAgICBkZWYgZG9fUE9TVChzZWxmKToKICAgICAgICBzZWxmLl90cmF0YXIoKQoKICAgIGRlZiBfdHJhdGFyKHNlbGYpOgogICAgICAgIGNhbWluaG8sIHEgPSBzZWxmLl9wZWRpZG8oKQogICAgICAgIHRyeToKICAgICAgICAgICAgaWYgY2FtaW5obyBpbiAoIi8iLCAiL3BpbmciKToKICAgICAgICAgICAgICAgIHJldHVybiBzZWxmLl9qc29uKDIwMCwgeyJvayI6IFRydWUsICJhcHAiOiAidm96LWZyYW5jaXNjbyIsICJ2ZXJzYW8iOiAxLCAidm96IjogVk9aX1BBRFJBT30pCiAgICAgICAgICAgIGlmIGNhbWluaG8gPT0gIi92b3plcyI6CiAgICAgICAgICAgICAgICByZXR1cm4gc2VsZi5fanNvbigyMDAsIHsidm96ZXMiOiBhc3luY2lvLnJ1bihfbGlzdGFyKCkpfSkKICAgICAgICAgICAgaWYgY2FtaW5obyA9PSAiL2ZhbGFyIjoKICAgICAgICAgICAgICAgIHRleHRvID0gKHEuZ2V0KCJ0ZXh0byIpIG9yICIiKS5zdHJpcCgpWzozMDAwXQogICAgICAgICAgICAgICAgaWYgbm90IHRleHRvOgogICAgICAgICAgICAgICAgICAgIHJldHVybiBzZWxmLl9qc29uKDQwMCwgeyJlcnJvIjogInNlbSB0ZXh0byJ9KQogICAgICAgICAgICAgICAgYXVkaW8sIHVzYWRhID0gYXN5bmNpby5ydW4oX2ZhbGFyKHRleHRvLCBxLmdldCgidm96Iikgb3IgVk9aX1BBRFJBTywgcS5nZXQoInZlbG9jaWRhZGUiKSBvciAiKzE1JSIsIHEuZ2V0KCJ0b20iKSBvciAiLTVIeiIpKQogICAgICAgICAgICAgICAgc2VsZi5fY2FiZWNhbGhvcygyMDAsICJhdWRpby9tcGVnIikKICAgICAgICAgICAgICAgIHNlbGYud2ZpbGUud3JpdGUoYXVkaW8pCiAgICAgICAgICAgICAgICByZXR1cm4KICAgICAgICAgICAgc2VsZi5fanNvbig0MDQsIHsiZXJybyI6ICJuw6NvIGV4aXN0ZSJ9KQogICAgICAgIGV4Y2VwdCBFeGNlcHRpb24gYXMgZToKICAgICAgICAgICAgc2VsZi5fanNvbig1MDAsIHsiZXJybyI6IHN0cihlKX0pCgogICAgZGVmIGxvZ19tZXNzYWdlKHNlbGYsICphKToKICAgICAgICBwYXNzICAjIHNlbSBwb2x1aXIgYSB0ZWxhCgoKaWYgX19uYW1lX18gPT0gIl9fbWFpbl9fIjoKICAgIHNydiA9IFRocmVhZGluZ0hUVFBTZXJ2ZXIoKCIxMjcuMC4wLjEiLCBQT1JUQSksIFZveikKICAgIHByaW50KCLwn5ejIFZveiBGcmFuY2lzY28gbGlnYWRhIGVtIGh0dHA6Ly8xMjcuMC4wLjE6JWQiICUgUE9SVEEpCiAgICBwcmludCgiICAgRGVpeGUgZXN0YSBqYW5lbGEgYWJlcnRhLiBQYXJhIGRlc2xpZ2FyOiBDdHJsK0MuIikKICAgIHRyeToKICAgICAgICBzcnYuc2VydmVfZm9yZXZlcigpCiAgICBleGNlcHQgS2V5Ym9hcmRJbnRlcnJ1cHQ6CiAgICAgICAgcHJpbnQoIlxuRGVzbGlnYWRhLiIpCg==';
+async function vozLocalViva(){try{const r=await fetch('http://127.0.0.1:7790/ping',{signal:AbortSignal.timeout(2500)});return r.ok}catch(e){return false}}
+async function falarLocal(txt,voz){const partes=txt.match(/[^]{1,2500}(?:[.!?\n]|$)/g)||[txt];const vel=Math.round((+G.get('vel',1)-1)*100);
+ const pede=t=>fetch('http://127.0.0.1:7790/falar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texto:t,voz,velocidade:(vel>=0?'+':'')+vel+'%',tom:'+0Hz'})}).then(r=>{if(!r.ok)throw new Error('a voz do terminal respondeu '+r.status);return r.blob()});
+ let prox=pede(partes[0]);for(let i=0;i<partes.length;i++){const blob=await prox;if(i+1<partes.length)prox=pede(partes[i+1]);if(!tocando)return;
+  await new Promise(ok=>{const a=new Audio(URL.createObjectURL(blob));tocando=a;a.onended=a.onerror=()=>{URL.revokeObjectURL(a.src);ok()};a.play().catch(ok)})}}
+async function ligarVozTerminal(){if(await vozLocalViva())return aviso('🗣 A voz já está ligada.');
+ const py=new TextDecoder().decode(Uint8Array.from(atob(VOZ_PY),c=>c.charCodeAt(0)));const b64=btoa(unescape(encodeURIComponent(py)));
+ const partes=b64.match(/.{1,900}/g);let cmd='mkdir -p ~/sk && : > ~/sk/voz.b64';partes.forEach(p=>cmd+=' && printf %s \''+p+'\' >> ~/sk/voz.b64');
+ cmd+=' && base64 -d ~/sk/voz.b64 > ~/sk/voz-francisco.py && rm ~/sk/voz.b64; command -v python >/dev/null || pkg install -y python; python -c "import edge_tts" 2>/dev/null || pip install edge-tts; (nohup python ~/sk/voz-francisco.py > ~/sk/voz.log 2>&1 &); sleep 4; tail -3 ~/sk/voz.log';
+ await tRodar(cmd);aviso('🗣 Ligando a voz pelo terminal… (a 1ª vez instala, pode demorar)')}
+function calar(){if(ss)ss.cancel();if(tocando){try{tocando.pause()}catch(e){}tocando=null}}
+if(ss){ss.onvoiceschanged=encherVozes}
+async function falar(t,forcar){if(!vozLigada&&!maos&&!forcar)return;calar();const txt=limpaFala(t);if(!txt)return;const nome=G.get('voz','');
+ if(nome.startsWith('loc:')){try{tocando=true;await falarLocal(txt,nome.slice(4));tocando=null;return}catch(e){tocando=null;aviso('🗣 A voz do terminal não respondeu (ligue em ⚙️ → 🗣 Ligar a voz). Tentei a da internet.',1);try{tocando=true;await falarNuvem(txt,nome.slice(4).replace('Francisco','Francisca'));tocando=null;return}catch(e2){tocando=null}}}
+ if(nome.startsWith('edge:')){try{tocando=true;await falarNuvem(txt,nome.slice(5));tocando=null;return}catch(e){tocando=null;aviso('🌐 '+e.message+'. Usei a voz do aparelho.',1)}}
+ return falarAparelho(txt)}
+function falarAparelho(txt){return new Promise(ok=>{if(!ss)return ok();
+ const partes=txt.match(/[^.!?\n]{1,220}[.!?\n]*/g)||[txt];let i=0;const v=escolherVoz();
+ const prox=()=>{if(i>=partes.length)return ok();const u=new SpeechSynthesisUtterance(partes[i++]);u.lang=v?v.lang:'pt-BR';if(v)u.voice=v;u.rate=+G.get('vel',1);u.onend=prox;u.onerror=()=>ok();ss.speak(u)};prox()})}
+function marcaVoz(){$('#bVoz').textContent=vozLigada?'🔊':'🔇'}
+$('#bVoz').onclick=()=>{vozLigada=!vozLigada;G.set('falar',vozLigada);marcaVoz();if(!vozLigada)calar();aviso(vozLigada?'🔊 Vou ler as respostas.':'🔇 Leitura desligada.')};
+/* ---------- 🎤 ouvir: microfone do aparelho; se não der, a IA transcreve ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,gravador=null;
+function marcaMic(on){$('#mic').classList.toggle('gravando',on);$('#mic').textContent=on?'⏹':'🎤'}
+function marcaMaos(){$('#bMaos').classList.toggle('forte',maos)}
+async function ouvir(depois){
+ if(rec){try{rec.stop()}catch(e){}return}
+ if(gravador){gravador.stop();return}
+ calar();
+ const usaIA=G.get('micIA',false)||!SR;
+ if(!usaIA){rec=new SR();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=false;const antes=$('#txt').value;let fim='';
+  rec.onresult=e=>{let t='';for(const r of e.results){t+=r[0].transcript;if(r.isFinal)fim=t}$('#txt').value=(antes?antes+' ':'')+t};
+  rec.onerror=e=>{if(e.error==='network'||e.error==='not-allowed'||e.error==='service-not-allowed'){aviso('🎤 O microfone deste lugar não funciona. Em ⚙️ marque "Usar a IA para entender a fala".',1)}};
+  rec.onend=()=>{rec=null;marcaMic(false);if((depois||maos)&&$('#txt').value.trim())enviar()};
+  marcaMic(true);try{rec.start()}catch(e){rec=null;marcaMic(false)}return}
+ // gravar e mandar o áudio para a IA escrever (Groq é o mais barato; senão Gemini)
+ const k=chaves();if(!k.groq&&!k.gemini){aviso('🎤 Para a IA entender a fala, ponha uma chave Groq ou Gemini em ⚙️.',1);return}
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){aviso('🎤 Sem permissão do microfone.',1);return}
+ const pedacos=[];gravador=new MediaRecorder(st);gravador.ondataavailable=e=>pedacos.push(e.data);
+ gravador.onstop=async()=>{st.getTracks().forEach(t=>t.stop());gravador=null;marcaMic(false);const blob=new Blob(pedacos,{type:pedacos[0]&&pedacos[0].type||'audio/webm'});
+  aviso('🎤 Entendendo a fala…');try{const t=await transcrever(blob);$('#txt').value=($('#txt').value?$('#txt').value+' ':'')+t;if((depois||maos)&&t.trim())enviar()}catch(e){aviso('🎤 '+(e.msg||e.message),1)}};
+ gravador.start();marcaMic(true);aviso('🎤 Gravando… toque ⏹ quando terminar.');
+ if(maos){const ctx=new (window.AudioContext||window.webkitAudioContext)(),an=ctx.createAnalyser(),src=ctx.createMediaStreamSource(st),buf=new Uint8Array(an.fftSize);src.connect(an);let calado=0,falou=false;
+  const iv=setInterval(()=>{if(!gravador){clearInterval(iv);ctx.close();return}an.getByteTimeDomainData(buf);let m=0;for(const b of buf)m=Math.max(m,Math.abs(b-128));if(m>12){falou=true;calado=0}else calado+=200;if(falou&&calado>1600)gravador.stop()},200)}}
+async function transcrever(blob){const k=chaves();
+ if(k.groq){const f=new FormData();f.append('file',blob,'fala.webm');f.append('model','whisper-large-v3-turbo');f.append('language','pt');
+  const r=await fetch('https://api.groq.com/openai/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+k.groq},body:f});const j=await r.json();if(!r.ok)throw{msg:(j.error&&j.error.message)||r.status};return j.text||''}
+ const b64=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.readAsDataURL(blob)});
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k.gemini},
+  body:JSON.stringify({contents:[{role:'user',parts:[{inline_data:{mime_type:(blob.type||'audio/webm').split(';')[0],data:b64}},{text:'Transcreva exatamente esta fala em português. Responda só com o texto falado.'}]}]})});
+ const j=await r.json();if(!r.ok)throw{msg:(j.error&&j.error.message)||r.status};return((j.candidates||[])[0]||{content:{parts:[]}}).content.parts.map(p=>p.text||'').join('').trim()}
+$('#mic').onclick=()=>ouvir(false);
+$('#bMaos').onclick=()=>{maos=!maos;marcaMaos();if(maos){aviso('🙌 Conversa por voz: fale. Ela responde falando e escuta de novo. Toque 🙌 para parar.');ouvir(true)}else{calar();if(rec)try{rec.stop()}catch(e){}if(gravador)gravador.stop()}};
+/* ---------- 📁 projeto: ver arquivo inteiro sem gastar IA ---------- */
+let arquivos=[],repoAtual=null;
+function abrirPainel(id){$(id).hidden=false}
+['Proj','Ver','Cfg','Conv','Ajuda'].forEach(n=>$('#p'+n+'X').onclick=()=>$('#p'+n).hidden=true);
+$('#bProj').onclick=()=>{abrirPainel('#pProj');$('#repo').value=G.get('repo','');desenharArvore()};
+$('#bAjuda').onclick=()=>abrirPainel('#pAjuda');
+function desenharArvore(){const f=$('#filtro').value.trim().toLowerCase();const l=arquivos.filter(a=>!f||a.nome.toLowerCase().includes(f)).slice(0,600);
+ $('#arvore').innerHTML=l.length?l.map((a,i)=>'<div data-i="'+arquivos.indexOf(a)+'">📄 '+esc(a.nome)+(a.tam?' <span class="mut">· '+Math.round(a.tam/1024*10)/10+' KB</span>':'')+'</div>').join(''):'<p class="mut">Abra um repositório ou um arquivo/zip do aparelho.</p>'}
+$('#filtro').oninput=desenharArvore;
+function ghHead(){const t=G.get('gh','');const h={Accept:'application/vnd.github+json'};if(t)h.Authorization='Bearer '+t;return h}
+$('#bRepo').onclick=async()=>{let v=$('#repo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/+$/,'');const m=v.match(/^([^/\s]+)\/([^/\s]+)/);if(!m)return $('#repoSt').textContent='Escreva assim: dono/repositório';
+ G.set('repo',v);$('#repoSt').textContent='⏳ abrindo…';
+ try{const info=await fetch('https://api.github.com/repos/'+m[1]+'/'+m[2],{headers:ghHead()}).then(async r=>{if(!r.ok)throw new Error(r.status===404?'não achei (se for privado, ponha o token em ⚙️)':'GitHub '+r.status);return r.json()});
+  const ramo=info.default_branch;const t=await fetch('https://api.github.com/repos/'+m[1]+'/'+m[2]+'/git/trees/'+encodeURIComponent(ramo)+'?recursive=1',{headers:ghHead()}).then(r=>r.json());
+  arquivos=(t.tree||[]).filter(x=>x.type==='blob'&&!/(^|\/)(node_modules|\.git|dist)\//.test(x.path)).map(x=>({nome:x.path,tam:x.size,gh:{dono:m[1],repo:m[2],ramo}}));
+  $('#repoSt').textContent='✅ '+m[1]+'/'+m[2]+' · '+arquivos.length+' arquivos'+(t.truncated?' (lista cortada, use o filtro)':'')+'. Toque num arquivo para ver.';desenharArvore()}
+ catch(e){$('#repoSt').textContent='❌ '+(/Failed to fetch/.test(e.message)?'sem internet ou bloqueado':e.message)}};
+$('#bLocal').onclick=()=>$('#arqLocal').click();
+$('#arqLocal').onchange=async e=>{const fs=[...e.target.files];e.target.value='';const novos=[];
+ for(const f of fs){if(/\.zip$/i.test(f.name)){if(!window.JSZip)await carregarZip();const z=await JSZip.loadAsync(f);z.forEach((p,o)=>{if(!o.dir&&!/(^|\/)(node_modules|\.git)\//.test(p))novos.push({nome:f.name+'/'+p,zip:o})})}else novos.push({nome:f.name,tam:f.size,arq:f})}
+ arquivos=novos;$('#repoSt').textContent='✅ '+novos.length+' arquivo(s) do aparelho. Toque para ver.';desenharArvore()};
+function carregarZip(){return new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=ok;s.onerror=()=>no(new Error('não consegui baixar o leitor de zip (sem internet?)'));document.head.appendChild(s)})}
+function decodifica(buf){const u=new Uint8Array(buf);try{return new TextDecoder('utf-8',{fatal:true}).decode(u)}catch(e){return new TextDecoder('windows-1252').decode(u)}}
+$('#arvore').onclick=async e=>{const d=e.target.closest('[data-i]');if(!d)return;const a=arquivos[+d.dataset.i];$('#repoSt').textContent='⏳ lendo '+a.nome+'…';
+ try{let tx;
+  if(a.gh){const r=await fetch('https://api.github.com/repos/'+a.gh.dono+'/'+a.gh.repo+'/contents/'+a.nome.split('/').map(encodeURIComponent).join('/')+'?ref='+encodeURIComponent(a.gh.ramo),{headers:Object.assign(ghHead(),{Accept:'application/vnd.github.raw'})});if(!r.ok)throw new Error('GitHub '+r.status);tx=decodifica(await r.arrayBuffer())}
+  else if(a.zip)tx=decodifica(await a.zip.async('arraybuffer'));else tx=decodifica(await a.arq.arrayBuffer());
+  if(/\u0000/.test(tx.slice(0,2000)))throw new Error('é arquivo binário (imagem, programa…), não dá para ver como texto');
+  $('#repoSt').textContent='';verArquivo(a.nome,tx)}catch(er){$('#repoSt').textContent='❌ '+er.message}};
+let verAtual=null;
+function verArquivo(nome,tx){verAtual={nome,tx};$('#verNome').textContent='👁 '+nome.split('/').pop();$('#verInfo').textContent=tx.split('\n').length+' linhas · ~'+Math.round(tx.length/4)+' tokens';$('#verTxt').value=tx;$('#verTxt').scrollTop=0;abrirPainel('#pVer')}
+$('#vInteiro').onclick=()=>{porAnexo(verAtual.nome,'// arquivo: '+verAtual.nome+'\n'+verAtual.tx);fecharVer()};
+$('#vSel').onclick=()=>{const t=$('#verTxt'),s=t.value.slice(t.selectionStart,t.selectionEnd);if(!s.trim())return alert('Marque primeiro o trecho (segure o dedo no texto e arraste).');porAnexo(verAtual.nome+' (trecho)','// trecho de: '+verAtual.nome+'\n'+s);fecharVer()};
+$('#vCopiar').onclick=()=>copiar(verAtual.tx,$('#vCopiar'));
+$('#vBaixar').onclick=()=>baixar(verAtual.nome.split('/').pop(),verAtual.tx,'text/plain;charset=utf-8');
+function fecharVer(){$('#pVer').hidden=true;$('#pProj').hidden=true;aviso('📎 Foi para a caixa. Escreva o pedido (ou não) e envie.');$('#txt').focus()}
+function baixar(nome,conteudo,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([conteudo],{type:tipo}));a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+/* ---------- ⚙️ ---------- */
+function encherCfg(){vozLocalViva().then(v=>{const e=$('#vozSt');if(e)e.textContent=v?'🗣 Voz do terminal: ✅ ligada':'🗣 Voz do terminal: desligada'});const k=chaves();$('#kSt').textContent=Object.keys(k).length?'— ✅ '+Object.keys(k).map(p=>PROV[p].nome).join(', '):'— nenhuma';
+ $('#prov').innerHTML='<option value="">Automático</option>'+Object.keys(PROV).filter(p=>p==='ollama'||k[p]).map(p=>'<option value="'+p+'"'+(G.get('prov','')===p?' selected':'')+'>'+PROV[p].nome+'</option>').join('');
+ $('#modelo').value=G.get('modelo','');$('#ollamaUrl').value=G.get('ollama','');$('#memo').value=String(G.get('memo',8));$('#vel').value=G.get('vel',1);$('#micIA').checked=G.get('micIA',false);
+ $('#ghToken').value=G.get('gh','')?'••••••••':'';encherVozes()}
+$('#bCfg').onclick=()=>{encherCfg();abrirPainel('#pCfg')};
+$('#bChave').onclick=()=>{const v=$('#chave').value.trim();if(!v)return;const p=['gemini','groq','openrouter'].find(x=>PROV[x].re.test(v));if(!p)return alert('Não reconheci a chave. Gemini começa com AIza ou AQ., Groq com gsk_, OpenRouter com sk-or-.');
+ const k=chaves();k[p]=v;G.set('chaves',k);$('#chave').value='';encherCfg();status();aviso('🔑 Chave '+PROV[p].nome+' guardada.')};
+$('#bApagaCh').onclick=()=>{if(confirm('Apagar todas as chaves deste aparelho?')){G.set('chaves',{});G.set('prov','');encherCfg();status()}};
+$('#prov').onchange=()=>{G.set('prov',$('#prov').value);G.set('modelo','');$('#modelo').value='';status()};
+$('#modelo').onchange=()=>G.set('modelo',$('#modelo').value.trim());
+$('#ollamaUrl').onchange=()=>G.set('ollama',$('#ollamaUrl').value.trim());
+$('#memo').onchange=()=>G.set('memo',+$('#memo').value);
+$('#vel').onchange=()=>G.set('vel',+$('#vel').value);
+$('#voz').onchange=()=>G.set('voz',$('#voz').value);
+$('#micIA').onchange=()=>G.set('micIA',$('#micIA').checked);
+$('#bLigaVoz').onclick=ligarVozTerminal;
+$('#bTesteVoz').onclick=()=>falar('Olá, Maikon. Esta é a voz que vai ler as respostas.',true);
+$('#bGh').onclick=()=>{const v=$('#ghToken').value.trim();if(!v||v.startsWith('••'))return;G.set('gh',v);$('#ghToken').value='••••••••';aviso('Token guardado só neste aparelho.')};
+$('#bGhX').onclick=()=>{if(confirm('Apagar o token do GitHub deste aparelho?')){G.set('gh','');$('#ghToken').value=''}};
+$('#bExp').onclick=()=>{arquivarConv();const d={app:'chat-leve',versao:'20/12-D',quando:new Date().toISOString(),conversas:G.get('conversas',[]),atual:conv,prontos:meus,ajustes:{prov:G.get('prov',''),modelo:G.get('modelo',''),memo:G.get('memo',8),voz:G.get('voz',''),vel:G.get('vel',1),falar:vozLigada,micIA:G.get('micIA',false),ollama:G.get('ollama',''),repo:G.get('repo','')}};
+ baixar('chat-leve-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(d,null,1),'application/json');aviso('⬇ Backup exportado (sem as chaves).')};
+$('#bImp').onclick=()=>$('#arqImp').click();
+$('#arqImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='chat-leve')throw new Error('não é backup do Chat Leve');
+  const l=G.get('conversas',[]),ids=new Set(l.map(c=>c.id));(d.conversas||[]).forEach(c=>{if(!ids.has(c.id))l.push(c)});G.set('conversas',l.slice(0,80));
+  const pi=new Set(meus.map(p=>p.id));(d.prontos||[]).forEach(p=>{if(!pi.has(p.id))meus.push(p)});G.set('prontos',meus);
+  Object.entries(d.ajustes||{}).forEach(([k,v])=>{if(k==='falar'){vozLigada=!!v;G.set('falar',vozLigada)}else G.set(k,v)});
+  desenharProntos();marcaVoz();encherCfg();status();alert('✅ Importado (somado ao que já tinha, nada foi apagado): '+(d.conversas||[]).length+' conversa(s), '+(d.prontos||[]).length+' pronto(s).')}catch(er){alert('❌ '+er.message)}};
+/* ---------- ⌨️ terminal (o mesmo jeito do Termux/ttyd e do programa do PC) ---------- */
+const PC=(()=>{try{return window.miniskPC&&miniskPC.portas?miniskPC:(parent!==window&&parent.miniskPC&&parent.miniskPC.portas?parent.miniskPC:null)}catch(e){return null}})();
+let tws=null,tsaida='';const tLig=()=>!!(tws&&tws.readyState===1);
+function tEscreve(t){t=String(t).replace(/\x1b\[[0-9;?]*[A-Za-z]/g,'').replace(/\x1b\][^\x07]*\x07/g,'').replace(/\r\n/g,'\n').replace(/\r/g,'').replace(/ ?SK-PC-TERMINAL os=\w+/,'');for(const c of t){if(c==='\b')tsaida=tsaida.slice(0,-1);else tsaida+=c}if(tsaida.length>150000)tsaida=tsaida.slice(-100000);const o=$('#tSaida');o.textContent=tsaida;o.scrollTop=o.scrollHeight}
+function tStatus(t,ok){$('#tSt').textContent=t;$('#tSt').style.color=ok?'var(--ok)':''}
+function tConectar(){return new Promise(ok=>{try{tws&&tws.close()}catch(e){}const porta=PC&&PC.portas.terminal?PC.portas.terminal:7681;tStatus('ligando…');
+ try{tws=new WebSocket('ws://127.0.0.1:'+porta+'/ws',['tty'])}catch(e){tStatus('❌ não ligou');return ok(false)}tws.binaryType='arraybuffer';
+ let tok='';try{tok=localStorage.getItem('sk_term_token')||''}catch(e){}
+ tws.onopen=()=>{tws.send(JSON.stringify({AuthToken:tok,columns:100,rows:30}));tStatus('✅ ligado',true);ok(true)};
+ tws.onmessage=e=>{const u=new Uint8Array(e.data instanceof ArrayBuffer?e.data:new TextEncoder().encode(e.data));if(u[0]!==48)return;tEscreve(new TextDecoder().decode(u.subarray(1)))};
+ tws.onerror=()=>{tStatus('❌ não achei o terminal');ok(false);$('#pTerm details').open=true};tws.onclose=()=>{if(!tLig())tStatus('desligado')}})}
+const tMandar=t=>{if(tLig())tws.send('0'+t)};
+async function tRodar(cmd){$('#pTerm').hidden=false;if(!tLig()&&!(await tConectar()))return aviso('⌨️ Terminal desligado. Veja ❓ Como ligar.',1);tMandar(String(cmd).replace(/\r?\n/g,'\r')+'\r')}
+$('#bTerm').onclick=()=>{const p=$('#pTerm');p.hidden=!p.hidden;if(!p.hidden&&!tLig())tConectar()};
+$('#tX').onclick=()=>$('#pTerm').hidden=true;$('#tLigar').onclick=tConectar;$('#tC').onclick=()=>tMandar('\x03');$('#tLimpar').onclick=()=>{tsaida='';$('#tSaida').textContent=''};
+$('#tCheio').onclick=()=>{const p=$('#pTerm');p.style.height=p.style.height==='100dvh'?'42dvh':'100dvh';p.style.zIndex=p.style.height==='100dvh'?'25':'15'};
+const tLinhaRun=()=>{const v=$('#tLinha').value;$('#tLinha').value='';tRodar(v)};$('#tRodar').onclick=tLinhaRun;$('#tLinha').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();tLinhaRun()}});
+$('#tIA').onclick=()=>{const t=tsaida.slice(-3000).trim();if(!t)return aviso('O terminal está vazio.',1);$('#txt').value=($('#txt').value?$('#txt').value+'\n\n':'')+'Veja o que apareceu no terminal:\n```\n'+t+'\n```\n';$('#txt').focus()};
+if(PC)setTimeout(()=>tConectar(),500);
+/* ---------- início ---------- */
+marcaVoz();desenharProntos();desenhar();status();
+if(!Object.keys(chaves()).length)setTimeout(()=>{encherCfg();abrirPainel('#pCfg')},300);
+})();
+</script></body></html>

@@ -1,0 +1,169 @@
+# ⚖️ SK Jurídico — o GitHub monta tudo (o celular não precisa aguentar nada pesado).
+# GitHub → Actions → "Montar o SK Jurídico" → Run workflow. Quando ficar verde ✔,
+# em "Artifacts" aparecem:
+#   📦 Juridico-abre-pelo-index  → um index.html que abre sozinho (celular, PWA, Netlify, pen drive)
+#   📱 Juridico-APK              → o app Android (Capacitor)
+#   💻 Juridico-computador       → a versão com servidor (npm start), para o computador
+#   🪟 SK-Juridico-Windows       → o PROGRAMA .exe (liga o motor sozinho — não precisa de terminal)
+#                                  também aparece em Releases → SK-Juridico-Instalar.exe
+name: "Montar o SK Jurídico"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Instalar as peças
+        shell: bash
+        run: set -o pipefail; npm install 2>&1 | tee -a O-QUE-ACONTECEU.txt
+      - name: Montar a versão que abre pelo index
+        shell: bash
+        run: set -o pipefail; npm run index 2>&1 | tee -a O-QUE-ACONTECEU.txt
+      - name: Montar a versão do computador (tela + servidor)
+        shell: bash
+        run: set -o pipefail; npm run build 2>&1 | tee -a O-QUE-ACONTECEU.txt
+      - name: Conferir que a versão do index é um arquivo só
+        run: |
+          ls -la dist/index
+          test -f dist/index/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Juridico-abre-pelo-index
+          path: dist/index
+          retention-days: 30
+      - name: Juntar a versão do computador
+        run: |
+          mkdir -p pc
+          cp -r dist package.json .npmrc LEIA-ME-1.7.1.md pc/
+          printf '1) npm install --omit=dev\n2) npm start\n3) abra http://localhost:8080\n' > pc/COMO-ABRIR.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Juridico-computador
+          path: pc
+          retention-days: 30
+
+      - name: 🆘 Deu erro? Guardar o que aconteceu (mande este arquivo para o Claude)
+        if: failure()
+        shell: bash
+        run: |
+          echo "Parte: ${{ github.job }}" > ERRO-PARA-O-CLAUDE.txt
+          tail -n 120 O-QUE-ACONTECEU.txt >> ERRO-PARA-O-CLAUDE.txt 2>/dev/null || echo "(sem registro)" >> ERRO-PARA-O-CLAUDE.txt
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ERRO-PARA-O-CLAUDE-${{ github.job }}
+          path: ERRO-PARA-O-CLAUDE.txt
+
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Instalar as peças
+        shell: bash
+        run: set -o pipefail; npm install 2>&1 | tee -a O-QUE-ACONTECEU.txt
+      - name: Montar a versão que abre pelo index
+        shell: bash
+        run: set -o pipefail; npm run index 2>&1 | tee -a O-QUE-ACONTECEU.txt
+      - name: Criar o projeto Android
+        shell: bash
+        run: |
+          set -o pipefail
+          # 18/12: começa sempre do zero (uma pasta android/ velha no repositório fazia o "cap add" falhar)
+          rm -rf android
+          { npx cap add android && npx cap sync android; } 2>&1 | tee -a O-QUE-ACONTECEU.txt
+      - name: Todas as autorizações no APK (microfone, câmera, fotos, localização, avisos…)
+        shell: bash
+        run: |
+          set -o pipefail
+          { node ferramentas/permissoes-android.cjs android/app/src/main/AndroidManifest.xml && node ferramentas/voltar-android.cjs android/app/src/main/java && grep -c "permission" android/app/src/main/AndroidManifest.xml; } 2>&1 | tee -a O-QUE-ACONTECEU.txt
+      - name: Montar o APK
+        shell: bash
+        run: |
+          set -o pipefail
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon 2>&1 | tee -a ../O-QUE-ACONTECEU.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Juridico-APK
+          path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 30
+
+      - name: 🆘 Deu erro? Guardar o que aconteceu (mande este arquivo para o Claude)
+        if: failure()
+        shell: bash
+        run: |
+          echo "Parte: ${{ github.job }}" > ERRO-PARA-O-CLAUDE.txt
+          tail -n 120 O-QUE-ACONTECEU.txt >> ERRO-PARA-O-CLAUDE.txt 2>/dev/null || echo "(sem registro)" >> ERRO-PARA-O-CLAUDE.txt
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ERRO-PARA-O-CLAUDE-${{ github.job }}
+          path: ERRO-PARA-O-CLAUDE.txt
+
+  exe:
+    # 🪟 13/11: o programa .exe que liga o motor (servidor) SOZINHO. Antes de entregar,
+    # o GitHub liga o programa de verdade e confere se o motor e a tela respondem.
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Instalar as peças
+        shell: bash
+        run: set -o pipefail; npm install --no-audit --no-fund 2>&1 | tee -a O-QUE-ACONTECEU.txt
+      - name: Montar a tela e o motor
+        shell: bash
+        run: set -o pipefail; npm run build 2>&1 | tee -a O-QUE-ACONTECEU.txt
+      - name: Teste - o programa liga o motor e mostra a tela?
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $env:TESTE_SAIR = "1"; $env:DADOS_EM = "$env:RUNNER_TEMP\casa-teste"
+          npx electron . 2>&1 | Tee-Object -Append -FilePath O-QUE-ACONTECEU.txt
+          $codigo = $LASTEXITCODE
+          Get-Content "$env:RUNNER_TEMP\casa-teste\registro.txt" -ErrorAction SilentlyContinue | Tee-Object -Append -FilePath O-QUE-ACONTECEU.txt
+          if ($codigo -ne 0) { throw "O motor não ligou (veja as linhas acima)" }
+      - name: Fazer o .exe
+        shell: bash
+        run: set -o pipefail; npx electron-builder --win nsis portable --x64 --publish never 2>&1 | tee -a O-QUE-ACONTECEU.txt
+      - name: Entregar para baixar (Releases)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: juridico-exe-${{ github.run_number }}
+          name: "SK Jurídico ${{ github.run_number }}"
+          files: release/*.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SK-Juridico-Windows
+          path: release/*.exe
+          retention-days: 30
+
+      - name: 🆘 Deu erro? Guardar o que aconteceu (mande este arquivo para o Claude)
+        if: failure()
+        shell: bash
+        run: |
+          echo "Parte: ${{ github.job }}" > ERRO-PARA-O-CLAUDE.txt
+          tail -n 150 O-QUE-ACONTECEU.txt >> ERRO-PARA-O-CLAUDE.txt 2>/dev/null || echo "(sem registro)" >> ERRO-PARA-O-CLAUDE.txt
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ERRO-PARA-O-CLAUDE-${{ github.job }}
+          path: ERRO-PARA-O-CLAUDE.txt

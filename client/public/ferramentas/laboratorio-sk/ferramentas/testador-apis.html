@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<script id="sem-cache">if("serviceWorker"in navigator)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})}).catch(function(){});if(window.caches)caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})}).catch(function(){});</script>
+<style id="tela-firme">html,body{overscroll-behavior:none}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#ffffff"><title>Testador de APIs</title>
+<!-- Testador de APIs 20/12-A · um arquivo só · importa o projeto, acha as rotas e testa uma por uma -->
+<style>
+:root{--bg:#f6f8fa;--pa:#fff;--tx:#1f2328;--mu:#57606a;--li:#d0d7de;--az:#0969da;--azc:#ddf4ff;--ok:#1a7f37;--av:#9a6700;--er:#cf222e;color-scheme:light}
+html,body{overscroll-behavior:none}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:var(--tx)}
+button{padding:7px 11px;border-radius:9px;border:1px solid var(--li);background:var(--pa);cursor:pointer}
+button:disabled{opacity:.5}
+.forte{background:var(--az);border-color:var(--az);color:#fff}
+.peq{padding:3px 8px;font-size:13px}
+input,select,textarea{width:100%;padding:8px;border-radius:9px;border:1px solid var(--li);background:#fff}
+header{position:sticky;top:0;z-index:5;background:var(--pa);border-bottom:1px solid var(--li);padding:8px 12px}
+header h1{font-size:17px;margin:0}
+main{max-width:1000px;margin:0 auto;padding:10px}
+.card{background:var(--pa);border:1px solid var(--li);border-radius:12px;padding:12px;margin-bottom:10px}
+.card h2{font-size:16px;margin:0 0 8px}
+.mut{color:var(--mu);font-size:13px}
+.lin{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.lin>input{flex:1 1 200px;width:auto}
+.zona{border:2px dashed var(--li);border-radius:12px;padding:16px;text-align:center;cursor:pointer}
+.zona.sobre{border-color:var(--az);background:var(--azc)}
+.abas{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.abas button.on{background:var(--azc);border-color:var(--az);color:var(--az);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{border-bottom:1px solid #eef1f4;padding:6px 4px;text-align:left;vertical-align:top}
+th{color:var(--mu);font-weight:600}
+td.met{font:600 12px ui-monospace,Consolas,monospace;white-space:nowrap}
+td.cam{font:12.5px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.GET{color:var(--ok)}.POST{color:var(--az)}.PUT,.PATCH{color:var(--av)}.DELETE{color:var(--er)}
+.r-ok{color:var(--ok)}.r-av{color:var(--av)}.r-er{color:var(--er)}
+.resumo{display:flex;gap:8px;flex-wrap:wrap}
+.resumo div{flex:1 1 110px;border:1px solid var(--li);border-radius:10px;padding:8px;text-align:center;background:var(--pa)}
+.resumo b{display:block;font-size:20px}
+pre.det{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--li);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,Consolas,monospace;max-height:260px;overflow:auto;margin:6px 0 0}
+details>summary{cursor:pointer}
+#aviso{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#1f2328;color:#fff;padding:9px 14px;border-radius:10px;font-size:14px;display:none;z-index:50;max-width:92vw}
+</style></head><body>
+<header><h1>🧪 Testador de APIs</h1><div class="mut">Importa o projeto inteiro, acha as rotas do servidor e as chamadas da tela, e testa uma por uma. Nada é apagado sem você confirmar.</div></header>
+<main>
+<div class="card">
+ <h2>1. 📂 Projeto</h2>
+ <div class="zona" id="zona">📦 Toque para escolher o <b>.zip</b> do projeto (ou arraste aqui)<br><span class="mut">node_modules, .git e dist são ignorados</span></div>
+ <div class="lin"><button id="bPasta">📁 Escolher uma pasta</button><input type="file" id="fZip" accept=".zip" hidden><input type="file" id="fPasta" webkitdirectory multiple hidden><span class="mut" id="projSt"></span></div>
+</div>
+
+<div class="card" id="cRes" hidden>
+ <h2>2. 🔎 O que achei</h2>
+ <div class="resumo" id="resumo"></div>
+ <div class="abas" id="abas" style="margin-top:10px">
+  <button data-a="rotas" class="on">🛣 Rotas do servidor</button><button data-a="chamadas">📞 Chamadas da tela</button><button data-a="faltam">❗ Problemas</button><button data-a="fora">🌐 Sites de fora e chaves</button>
+ </div>
+ <div id="lista"></div>
+</div>
+
+<div class="card" id="cTeste" hidden>
+ <h2>3. ▶ Testar</h2>
+ <p class="mut" style="margin-top:0">Onde está o servidor? Ex.: <code>http://127.0.0.1:5000</code> (Replit/Termux/PC) ou o link publicado. <b>"Testar todos os GET"</b> só lê, não muda nada. POST/PUT/DELETE você testa um por um, e eu pergunto antes.</p>
+ <div class="lin"><input id="base" placeholder="http://127.0.0.1:5000"><button class="forte" id="bTudo">▶ Testar todos os GET</button><button id="bParar" hidden>⏹ Parar</button></div>
+ <div class="lin"><label class="mut"><input type="checkbox" id="caixa" style="width:auto"> 📦 Caixa de areia: testar pela <b>recepção</b> do próprio projeto (plano-b.js / sk-porteiro.js), sem servidor</label></div>
+ <p class="mut" id="caixaSt" hidden></p>
+ <div class="resumo" id="resTeste"></div>
+ <div class="lin"><button id="bRel">📋 Copiar relatório para a IA</button><button id="bBaixar">⬇ Baixar relatório</button></div>
+</div>
+
+<div class="card">
+ <h2>🔑 Testar chaves de IA (opcional)</h2>
+ <p class="mut" style="margin-top:0">A chave fica só neste aparelho. Nunca cole a chave em conversas.</p>
+ <div class="lin"><input id="chave" type="password" placeholder="AIza… / AQ.… / gsk_… / sk-or-…" autocomplete="off"><button id="bChave">▶ Testar chave</button><button id="bOllama">🦙 Testar Ollama</button></div>
+ <pre class="det" id="chaveSt" hidden></pre>
+</div>
+</main>
+<div id="aviso"></div>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function aviso(t,ms){const a=$('#aviso');a.textContent=t;a.style.display='block';clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.style.display='none',ms||3500)}
+const G={get(k,d){try{const v=localStorage.getItem('tapi:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('tapi:'+k,JSON.stringify(v))}catch(e){}}};
+const PULAR=/(^|\/)(node_modules|\.git|dist|build|\.cache|\.next|android|ios|\.expo|coverage)\//;
+const TEXTO=/\.(m?[jt]sx?|cjs|json|html?|vue|svelte|py|env\.example|toml|ya?ml)$/i;
+let ARQ={},nomeProj='',ROTAS=[],CHAMADAS=[],FORA=[],ENVS=[],RES={},parar=false;
+
+/* ---------- 1. importar ---------- */
+$('#zona').onclick=()=>$('#fZip').click();
+$('#bPasta').onclick=()=>$('#fPasta').click();
+['dragover','dragenter'].forEach(e=>$('#zona').addEventListener(e,ev=>{ev.preventDefault();$('#zona').classList.add('sobre')}));
+['dragleave','drop'].forEach(e=>$('#zona').addEventListener(e,ev=>{ev.preventDefault();$('#zona').classList.remove('sobre')}));
+$('#zona').addEventListener('drop',ev=>{const f=ev.dataTransfer.files[0];if(f)lerZip(f)});
+$('#fZip').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)lerZip(f)};
+$('#fPasta').onchange=async e=>{const fs=[...e.target.files];e.target.value='';ARQ={};nomeProj=(fs[0]&&fs[0].webkitRelativePath.split('/')[0])||'pasta';
+ for(const f of fs){const c=f.webkitRelativePath.split('/').slice(1).join('/');if(PULAR.test('/'+c)||!TEXTO.test(c)||f.size>1.5e6)continue;ARQ[c]=await f.text()}analisar()};
+function carregarJSZip(){return window.JSZip?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=ok;s.onerror=()=>no(new Error('não consegui baixar o leitor de zip (sem internet?)'));document.head.appendChild(s)})}
+async function lerZip(f){$('#projSt').textContent='⏳ abrindo '+f.name+'…';try{await carregarJSZip();const z=await JSZip.loadAsync(f);ARQ={};nomeProj=f.name.replace(/\.zip$/i,'');
+ const ents=[];z.forEach((p,o)=>{if(!o.dir)ents.push([p,o])});
+ // tira a pasta de cima se todos estiverem dentro dela
+ const tops=new Set(ents.map(([p])=>p.split('/')[0]));const corta=tops.size===1&&ents.every(([p])=>p.includes('/'));
+ for(const[p,o]of ents){const c=corta?p.split('/').slice(1).join('/'):p;if(PULAR.test('/'+c)||!TEXTO.test(c))continue;ARQ[c]=await o.async('string')}
+ analisar()}catch(e){$('#projSt').textContent='❌ '+e.message}}
+
+/* ---------- 2. analisar ---------- */
+const linhaDe=(txt,i)=>txt.slice(0,i).split('\n').length;
+function analisar(){
+ ROTAS=[];CHAMADAS=[];FORA=[];ENVS=[];RES={};
+ const montagens={}; // variável do router -> prefixo
+ for(const[c,t]of Object.entries(ARQ)){if(!/\.(m?[jt]s|cjs)$/.test(c))continue;
+  // app.use('/api/x', xRouter)  ou  app.use('/api/x', require('./x'))
+  for(const m of t.matchAll(/\.use\(\s*["'`]([^"'`]+)["'`]\s*,\s*([\w$]+)/g))montagens[m[2]]=m[1];}
+ for(const[c,t]of Object.entries(ARQ)){
+  const servidor=/(^|\/)(server|api|backend|routes?|functions)\//i.test(c)||/express\(\)|Router\(\)/.test(t);
+  if(/\.(m?[jt]sx?|cjs)$/.test(c)&&servidor){
+   for(const m of t.matchAll(/\b([\w$]+)\.(get|post|put|patch|delete|all)\(\s*["'`]([^"'`]+)["'`]/g)){
+    const obj=m[1];if(/^(axios|http|https|request|fetch|supertest|client|api|res|req|map|cache|params|headers|searchParams|localStorage|sessionStorage|storage|db|redis|kv)$/i.test(obj))continue;
+    let cam=m[3];if(!cam.startsWith('/'))continue;
+    // prefixo do router montado com app.use
+    const pre=montagens[obj]||Object.entries(montagens).find(([v])=>new RegExp('\\b'+v+'\\b').test(c.replace(/.*\//,'')))?.[1]||'';
+    if(pre&&!cam.startsWith(pre))cam=(pre+cam).replace(/\/+/g,'/').replace(/(.)\/$/,'$1');
+    ROTAS.push({met:m[2].toUpperCase(),cam,arq:c,lin:linhaDe(t,m.index)})}}
+  if(/\.(m?[jt]sx?|vue|svelte|html?)$/.test(c)&&!servidor||/client\/|src\//.test(c)){
+   const add=(met,cam,i)=>{cam=cam.replace(/\$\{[^}]+\}/g,':x').replace(/\?.*$/,'');if(!cam.startsWith('/api'))return;CHAMADAS.push({met:(met||'GET').toUpperCase(),cam,arq:c,lin:linhaDe(t,i)})};
+   for(const m of t.matchAll(/fetch\(\s*[`"']([^`"']+)[`"']\s*(?:,\s*\{[^}]*?method\s*:\s*["'`](\w+))?/g))add(m[2],m[1],m.index);
+   for(const m of t.matchAll(/apiRequest\(\s*["'`](\w+)["'`]\s*,\s*[`"']([^`"']+)[`"']/g))add(m[1],m[2],m.index);
+   for(const m of t.matchAll(/queryKey\s*:\s*\[\s*[`"'](\/api[^`"']*)[`"']/g))add('GET',m[1],m.index);
+   for(const m of t.matchAll(/axios\.(get|post|put|patch|delete)\(\s*[`"']([^`"']+)[`"']/g))add(m[1],m[2],m.index);}
+  if(/\.(m?[jt]sx?|cjs|html?)$/.test(c)){
+   for(const m of t.matchAll(/https?:\/\/([a-z0-9.-]+\.[a-z]{2,})(?::\d+)?/gi)){const h=m[1].toLowerCase();if(/^(www\.w3\.org|localhost|127\.0\.0\.1|example\.com|schemas\.|json-schema\.org|reactjs\.org|github\.com\/[^/]*$)/.test(h))continue;if(!FORA.find(x=>x.h===h))FORA.push({h,arq:c})}
+   for(const m of t.matchAll(/(?:process\.env|import\.meta\.env)\.([A-Z0-9_]+)/g))if(!ENVS.includes(m[1]))ENVS.push(m[1]);}
+ }
+ // tira repetidos
+ const uniq=(l,k)=>{const s=new Set;return l.filter(x=>{const v=k(x);if(s.has(v))return false;s.add(v);return true})};
+ ROTAS=uniq(ROTAS,r=>r.met+' '+r.cam).sort((a,b)=>a.cam.localeCompare(b.cam));
+ CHAMADAS=uniq(CHAMADAS,r=>r.met+' '+r.cam).sort((a,b)=>a.cam.localeCompare(b.cam));
+ ENVS.sort();
+ $('#projSt').textContent='✅ '+nomeProj+' · '+Object.keys(ARQ).length+' arquivos de código lidos';
+ $('#cRes').hidden=false;$('#cTeste').hidden=false;$('#base').value=G.get('base','');
+ const rec=reception();$('#caixaSt').hidden=false;$('#caixaSt').textContent=rec.length?'📦 Achei a recepção do projeto: '+rec.map(r=>r[0]).join(', '):'📦 Este projeto não tem recepção (plano-b.js / sk-porteiro.js) — a caixa de areia não vai responder.';
+ desenharResumo();desenharLista('rotas');}
+const casa=(rota,cam)=>{const a=rota.split('/'),b=cam.split('/');if(a.length!==b.length)return false;return a.every((x,i)=>x===b[i]||x.startsWith(':')||b[i].startsWith(':')||x==='*')};
+function problemas(){
+ const semRota=CHAMADAS.filter(c=>!ROTAS.some(r=>(r.met===c.met||r.met==='ALL')&&casa(r.cam,c.cam)));
+ const naoUsadas=ROTAS.filter(r=>!CHAMADAS.some(c=>(r.met===c.met||r.met==='ALL')&&casa(r.cam,c.cam)));
+ return{semRota,naoUsadas}}
+function desenharResumo(){const p=problemas();
+ $('#resumo').innerHTML='<div><b>'+ROTAS.length+'</b>rotas no servidor</div><div><b>'+CHAMADAS.length+'</b>chamadas da tela</div><div><b class="'+(p.semRota.length?'r-er':'r-ok')+'">'+p.semRota.length+'</b>chamadas SEM rota</div><div><b>'+FORA.length+'</b>sites de fora</div><div><b>'+ENVS.length+'</b>variáveis (.env)</div>'}
+$('#abas').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;$('#abas').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));desenharLista(b.dataset.a)};
+let abaAtual='rotas';
+function linhaRota(r,i,tipo){const k=r.met+' '+r.cam,x=RES[k];
+ return '<tr><td class="met '+r.met+'">'+r.met+'</td><td class="cam">'+esc(r.cam)+'<div class="mut">'+esc(r.arq)+':'+r.lin+'</div>'+(x?'<details><summary class="'+x.cls+'">'+esc(x.txt)+'</summary><pre class="det">'+esc(x.det||'')+'</pre></details>':'')+'</td><td style="white-space:nowrap"><button class="peq" data-t="'+tipo+'" data-i="'+i+'">▶</button></td></tr>'}
+function desenharLista(a){abaAtual=a;const L=$('#lista');
+ if(a==='rotas')L.innerHTML=ROTAS.length?'<table><tr><th></th><th>Rota (arquivo:linha)</th><th></th></tr>'+ROTAS.map((r,i)=>linhaRota(r,i,'r')).join('')+'</table>':'<p class="mut">Não achei rotas de servidor (Express). Pode ser um projeto só de tela.</p>';
+ if(a==='chamadas')L.innerHTML=CHAMADAS.length?'<table><tr><th></th><th>Chamada (arquivo:linha)</th><th></th></tr>'+CHAMADAS.map((r,i)=>linhaRota(r,i,'c')).join('')+'</table>':'<p class="mut">Não achei chamadas /api na tela.</p>';
+ if(a==='faltam'){const p=problemas();L.innerHTML='<h3 style="font-size:14px">❌ A tela chama, mas o servidor NÃO tem a rota ('+p.semRota.length+')</h3><p class="mut">Essas dão 404 — ou "erro 200" com HTML (o servidor devolve a página em vez de dados).</p>'+(p.semRota.length?'<table>'+p.semRota.map(r=>'<tr><td class="met '+r.met+'">'+r.met+'</td><td class="cam">'+esc(r.cam)+'<div class="mut">'+esc(r.arq)+':'+r.lin+'</div></td></tr>').join('')+'</table>':'<p class="r-ok">Nenhuma. 👍</p>')+
+  '<h3 style="font-size:14px;margin-top:14px">💤 Rotas que a tela não usa ('+p.naoUsadas.length+')</h3><p class="mut">Não é erro: podem ser usadas por outro lugar, ou sobras.</p>'+(p.naoUsadas.length?'<table>'+p.naoUsadas.map(r=>'<tr><td class="met '+r.met+'">'+r.met+'</td><td class="cam">'+esc(r.cam)+'<div class="mut">'+esc(r.arq)+':'+r.lin+'</div></td></tr>').join('')+'</table>':'')}
+ if(a==='fora')L.innerHTML='<h3 style="font-size:14px">🌐 Sites de fora que o código chama</h3>'+(FORA.length?'<table>'+FORA.map(f=>'<tr><td class="cam">'+esc(f.h)+'</td><td class="mut">'+esc(f.arq)+'</td></tr>').join('')+'</table>':'<p class="mut">Nenhum.</p>')+
+  '<h3 style="font-size:14px;margin-top:14px">🔑 Variáveis que o código espera (.env / Secrets)</h3><p class="mut">Se faltar alguma no lugar onde roda, a rota que usa ela quebra (erro 500). Os VALORES não aparecem aqui.</p>'+(ENVS.length?'<div class="lin">'+ENVS.map(e=>'<code style="background:var(--bg);border:1px solid var(--li);border-radius:6px;padding:2px 6px">'+esc(e)+'</code>').join('')+'</div>':'<p class="mut">Nenhuma.</p>')}
+$('#lista').onclick=async e=>{const b=e.target.closest('[data-t]');if(!b)return;const r=(b.dataset.t==='r'?ROTAS:CHAMADAS)[+b.dataset.i];
+ if(r.met!=='GET'&&!confirm(r.met+' '+r.cam+'\n\nEste teste pode CRIAR, MUDAR ou APAGAR dados no servidor. Testar mesmo assim?'))return;
+ let corpo=null;if(r.met!=='GET'&&r.met!=='DELETE'){const c=prompt('Corpo JSON para mandar (pode deixar {}):','{}');if(c===null)return;corpo=c}
+ b.disabled=true;await testar(r,corpo);b.disabled=false;desenharLista(abaAtual);desenharTeste()};
+
+/* ---------- 3. testar ---------- */
+function preencherParams(cam){return cam.replace(/:(\w+)\??/g,(m,n)=>/id$/i.test(n)?'1':'teste').replace(/\*/g,'')}
+function reception(){return Object.entries(ARQ).filter(([c])=>/(^|\/)(plano-b|sk-porteiro|porteiro|recepcao)\.js$/i.test(c)).sort((a,b)=>/porteiro/.test(a[0])?-1:1)}
+let caixaFrame=null,caixaPronta=null;
+function abrirCaixa(){if(caixaPronta)return caixaPronta;const rec=reception();
+ caixaPronta=new Promise((ok,no)=>{if(!rec.length)return no(new Error('o projeto não tem plano-b.js / sk-porteiro.js'));
+  const f=document.createElement('iframe');f.style.display='none';f.setAttribute('sandbox','allow-scripts allow-same-origin');
+  const so=rec.some(([c])=>/porteiro/.test(c))&&rec.some(([c])=>/plano-b/.test(c));
+  const html='<!doctype html><meta charset="utf-8"><script>'+(so?'window.__SK_PORTEIRO_SO_FUNCOES=true;':'')+'<\/script>'+rec.map(([c,t])=>'<script>'+t.replace(/<\/script/gi,'<\\/script')+'<\/script>').join('')+
+   '<script>addEventListener("message",async e=>{const d=e.data;if(!d||!d.__tapi)return;const t0=performance.now();try{const r=await fetch(d.url,d.op);const txt=await r.text();parent.postMessage({__tapi:1,id:d.id,st:r.status,ct:r.headers.get("content-type")||"",txt:txt.slice(0,4000),ms:Math.round(performance.now()-t0)},"*")}catch(x){parent.postMessage({__tapi:1,id:d.id,erro:String(x&&x.message||x),ms:Math.round(performance.now()-t0)},"*")}});parent.postMessage({__tapi:1,pronto:1},"*")<\/script>';
+  const pr=e=>{if(e.data&&e.data.__tapi&&e.data.pronto){removeEventListener('message',pr);ok(f)}};addEventListener('message',pr);
+  f.srcdoc=html;document.body.appendChild(f);caixaFrame=f;setTimeout(()=>no(new Error('a recepção não abriu')),8000)});
+ caixaPronta.catch(()=>{caixaPronta=null});return caixaPronta}
+let seq=0;
+function pedirCaixa(url,op){return abrirCaixa().then(f=>new Promise(ok=>{const id=++seq;const h=e=>{if(e.data&&e.data.__tapi&&e.data.id===id){removeEventListener('message',h);ok(e.data)}};addEventListener('message',h);f.contentWindow.postMessage({__tapi:1,id,url:'http://127.0.0.1:9'+url,op},'*');setTimeout(()=>{removeEventListener('message',h);ok({erro:'demorou mais de 20 s',ms:20000})},20000)}))}
+function classificar(st,ct,txt,erro){
+ if(erro)return/Failed to fetch|NetworkError|Load failed/i.test(erro)?['r-er','🔌 não chegou (servidor desligado, endereço errado ou bloqueio CORS)']:['r-er','❌ '+erro];
+ const html=/text\/html/i.test(ct)||/^\s*<!doctype html|^\s*<html/i.test(txt);
+ if(st>=200&&st<300&&html)return['r-av','⚠️ '+st+' mas veio PÁGINA (HTML), não dados — a rota não existe nesse servidor ("erro 200")'];
+ if(st>=200&&st<300)return['r-ok','✅ '+st+' funcionou'];
+ if(st===401||st===403)return['r-av','🔒 '+st+' pede login/permissão (normal se não entrou)'];
+ if(st===400)return['r-av','⚠️ 400 faltou dado no pedido (normal no teste vazio)'];
+ if(st===404)return['r-er','❌ 404 rota não existe nesse servidor'];
+ if(st===501)return['r-er','❌ 501 a recepção ainda não sabe fazer esta rota'];
+ if(st>=500)return['r-er','❌ '+st+' o servidor quebrou (veja o detalhe — às vezes falta variável do .env ou banco)'];
+ return['r-av','⚠️ '+st]}
+async function testar(r,corpo){const k=r.met+' '+r.cam,url=preencherParams(r.cam);const op={method:r.met,headers:{}};if(corpo!=null){op.headers['Content-Type']='application/json';op.body=corpo}
+ let st=0,ct='',txt='',erro='',ms=0;
+ if($('#caixa').checked){const d=await pedirCaixa(url,op).catch(e=>({erro:e.message}));st=d.st||0;ct=d.ct||'';txt=d.txt||'';erro=d.erro||'';ms=d.ms||0}
+ else{const base=$('#base').value.trim().replace(/\/+$/,'');if(!base){aviso('Escreva onde está o servidor (ex.: http://127.0.0.1:5000) ou ligue a 📦 caixa de areia.');return}G.set('base',base);
+  const t0=performance.now();try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);op.signal=ctl.signal;const res=await fetch(base+url,op);clearTimeout(tm);st=res.status;ct=res.headers.get('content-type')||'';txt=(await res.text()).slice(0,4000)}catch(e){erro=e.name==='AbortError'?'demorou mais de 20 s':e.message}ms=Math.round(performance.now()-t0)}
+ const[cls,t]=classificar(st,ct,txt,erro);RES[k]={cls,txt:t+' · '+ms+' ms',det:(url!==r.cam?'(testei '+url+')\n':'')+(ct?'tipo: '+ct+'\n':'')+(erro||txt||'(vazio)'),st,erro}}
+$('#bTudo').onclick=async()=>{const gets=[...ROTAS,...CHAMADAS].filter(r=>r.met==='GET');const vistos=new Set;parar=false;$('#bParar').hidden=false;$('#bTudo').disabled=true;
+ let n=0;for(const r of gets){if(parar)break;const k=r.met+' '+r.cam;if(vistos.has(k))continue;vistos.add(k);n++;$('#bTudo').textContent='⏳ '+n+'/'+gets.length;await testar(r,null);if(!$('#base').value.trim()&&!$('#caixa').checked)break}
+ $('#bParar').hidden=true;$('#bTudo').disabled=false;$('#bTudo').textContent='▶ Testar todos os GET';desenharLista(abaAtual);desenharTeste();aviso('Pronto. Toque numa rota para ver o detalhe.')};
+$('#bParar').onclick=()=>parar=true;
+$('#caixa').onchange=()=>{RES={};desenharLista(abaAtual);desenharTeste()};
+function desenharTeste(){const v=Object.values(RES);const c=x=>v.filter(r=>r.cls===x).length;
+ $('#resTeste').innerHTML=v.length?'<div><b class="r-ok">'+c('r-ok')+'</b>funcionaram</div><div><b class="r-av">'+c('r-av')+'</b>avisos</div><div><b class="r-er">'+c('r-er')+'</b>erros</div><div><b>'+v.length+'</b>testadas</div>':''}
+function relatorio(){const p=problemas();const L=['# Relatório do Testador de APIs — '+nomeProj,'','Testado em: '+($('#caixa').checked?'📦 caixa de areia (recepção do projeto, sem servidor)':($('#base').value||'(não testado)')),'',
+ '## Resumo',ROTAS.length+' rotas no servidor · '+CHAMADAS.length+' chamadas da tela · '+p.semRota.length+' chamadas SEM rota · '+ENVS.length+' variáveis .env','',
+ '## ❌ Chamadas da tela SEM rota no servidor',...(p.semRota.length?p.semRota.map(r=>'- '+r.met+' '+r.cam+'  ('+r.arq+':'+r.lin+')'):['- nenhuma']),'',
+ '## Resultado dos testes',...(Object.keys(RES).length?Object.entries(RES).map(([k,x])=>'- '+k+' → '+x.txt+(x.cls==='r-ok'?'':'\n  '+String(x.det).split('\n').slice(0,4).join(' | ').slice(0,300))):['- (nenhum teste feito)']),'',
+ '## Variáveis que o código espera',ENVS.length?ENVS.join(', '):'nenhuma','','## Sites de fora',FORA.map(f=>f.h).join(', ')||'nenhum'];return L.join('\n')}
+$('#bRel').onclick=async()=>{const t=relatorio();try{await navigator.clipboard.writeText(t);aviso('📋 Relatório copiado. Cole na conversa com a IA.')}catch(e){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();aviso('📋 Copiado.')}};
+$('#bBaixar').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([relatorio()],{type:'text/markdown;charset=utf-8'}));a.download='relatorio-apis-'+(nomeProj||'projeto')+'.md';document.body.appendChild(a);a.click();a.remove()};
+
+/* ---------- chaves de IA ---------- */
+function mostra(t){$('#chaveSt').hidden=false;$('#chaveSt').textContent=t}
+$('#chave').value=G.get('chave','')?'••••••••':'';
+$('#bChave').onclick=async()=>{let k=$('#chave').value.trim();if(k.startsWith('••'))k=G.get('chave','');if(!k)return;G.set('chave',k);$('#chave').value='••••••••';mostra('⏳ testando…');
+ try{let r,j;
+  if(/^(AIza|AQ\.)/.test(k)){r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{role:'user',parts:[{text:'Responda só: ok'}]}]})});j=await r.json();
+   mostra(r.ok?'✅ Gemini funcionou: "'+(((j.candidates||[])[0]||{}).content||{parts:[{}]}).parts[0].text+'"':'❌ Gemini '+r.status+': '+((j.error&&j.error.message)||'')+(r.status===400?'\n→ 400: chave incompleta ou modelo indisponível.':r.status===429?'\n→ 429: limite grátis acabou por agora.':''))}
+  else if(/^(gsk_|sk-or-)/.test(k)){const g=k.startsWith('gsk_');r=await fetch(g?'https://api.groq.com/openai/v1/chat/completions':'https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},body:JSON.stringify({model:g?'llama-3.3-70b-versatile':'meta-llama/llama-3.3-70b-instruct:free',messages:[{role:'user',content:'Responda só: ok'}]})});j=await r.json();
+   mostra(r.ok?'✅ '+(g?'Groq':'OpenRouter')+' funcionou: "'+j.choices[0].message.content+'"':'❌ '+(g?'Groq':'OpenRouter')+' '+r.status+': '+((j.error&&(j.error.message||j.error))||''))}
+  else mostra('Não reconheci a chave. Gemini: AIza ou AQ. · Groq: gsk_ · OpenRouter: sk-or-')}
+ catch(e){mostra('🔌 '+(/Failed to fetch/.test(e.message)?'sem internet, ou o lugar onde abriu bloqueou a saída':e.message))}};
+$('#bOllama').onclick=async()=>{mostra('⏳ procurando o Ollama em 127.0.0.1:11434…');try{const j=await fetch('http://127.0.0.1:11434/api/tags').then(r=>r.json());mostra('✅ Ollama ligado. Modelos: '+((j.models||[]).map(m=>m.name).join(', ')||'nenhum baixado'))}catch(e){mostra('🔌 Ollama não respondeu. Ligue com: ollama serve')}};
+})();
+</script></body></html>

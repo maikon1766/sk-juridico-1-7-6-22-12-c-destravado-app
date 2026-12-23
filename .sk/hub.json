@@ -1,0 +1,780 @@
+{
+  "titulo": "SK-Juridico-1-7-6-22-12-C-destravado",
+  "arquivo": "index.html",
+  "itens": [
+    {
+      "path": "client/index.html",
+      "nome": "SK Jurídico — Assistente IA",
+      "desc": "",
+      "on": true,
+      "icone": "client/icons/icon.svg"
+    },
+    {
+      "path": "client/public/ferramentas/ai-studio/index.html",
+      "nome": "AI Studio PC",
+      "desc": "",
+      "on": false,
+      "icone": "client/public/ferramentas/ai-studio/icons/icon-192.png"
+    },
+    {
+      "path": "client/public/ferramentas/cacabug/ferramentas/ai-studio/index.html",
+      "nome": "AI Studio PC",
+      "desc": "",
+      "on": false,
+      "icone": "client/public/ferramentas/cacabug/ferramentas/ai-studio/icons/icon-192.png"
+    },
+    {
+      "path": "client/public/ferramentas/cacabug/ferramentas/meu-chat/index.html",
+      "nome": "Meu Chat",
+      "desc": "",
+      "on": false,
+      "icone": "client/public/ferramentas/cacabug/ferramentas/meu-chat/icons/icon-192.png"
+    },
+    {
+      "path": "client/public/ferramentas/cacabug/index.html",
+      "nome": "Caça-Bug",
+      "desc": "",
+      "on": false,
+      "icone": "client/public/ferramentas/cacabug/icons/icon-192.png"
+    },
+    {
+      "path": "client/public/ferramentas/calculadora-sentenca.html",
+      "nome": "Calculadora da Sentença",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/colador.html",
+      "nome": "Colador de Links",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/colecionador-receitas.html",
+      "nome": "Colecionador de Receitas",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/colecionador.html",
+      "nome": "Colecionador de Comandos",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/comparador.html",
+      "nome": "Comparador de Versões",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/juntador.html",
+      "nome": "Juntador de Arquivos",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/backup-pc.html",
+      "nome": "Backup para o HD",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/banco-neon.html",
+      "nome": "Banco de Dados (Neon)",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/chat-leve.html",
+      "nome": "Chat Leve",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/colador-links.html",
+      "nome": "Colador de Links",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/colecionador.html",
+      "nome": "Colecionador de Comandos",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/comparador.html",
+      "nome": "Comparador de Versões",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/desmontador-backup.html",
+      "nome": "Restaurador Universal",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/desmontador-codigo.html",
+      "nome": "Laboratório: mudar e desmontar",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/estudio-historias/index.html",
+      "nome": "Estúdio de Histórias",
+      "desc": "",
+      "on": false,
+      "icone": "client/public/ferramentas/laboratorio-sk/ferramentas/estudio-historias/icones/icone.svg"
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/faxina-projetos.html",
+      "nome": "Faxina de Projetos",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/laboratorio-projetos/ferramentas/arrumador.html",
+      "nome": "Arrumador de Backups",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/laboratorio-projetos/ferramentas/colador.html",
+      "nome": "Colador de Links",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/laboratorio-projetos/ferramentas/dissecador.html",
+      "nome": "🔬 Dissecador de Código",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/laboratorio-projetos/ferramentas/dividir-juntar.html",
+      "nome": "✂️ Dividir e Juntar",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/laboratorio-projetos/ferramentas/faxina.html",
+      "nome": "🧹 Faxina de Repetidos",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/laboratorio-projetos/ferramentas/iara-suite.html",
+      "nome": "Iara Suite — Code Editor · APK Builder · Site Extractor",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/laboratorio-projetos/ferramentas/juntador.html",
+      "nome": "Juntador de Arquivos",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/laboratorio-projetos/ferramentas/laboratorio2/index.html",
+      "nome": "🔬 Laboratório 2",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/laboratorio-projetos/ferramentas/mapeador.html",
+      "nome": "🗺 Mapeador de Projeto",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/laboratorio-projetos/ferramentas/meu-projeto.html",
+      "nome": "🚀 Meu Projeto",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/laboratorio-projetos/ferramentas/montador.html",
+      "nome": "Montador Universal",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/laboratorio-projetos/ferramentas/numerador.html",
+      "nome": "Numerador de Códigos",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/laboratorio-projetos/ferramentas/picotador.html",
+      "nome": "Picotador de Memória e Backup",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/laboratorio-projetos/ferramentas/preparador.html",
+      "nome": "Preparador Universal",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/laboratorio-projetos/ferramentas/projeto-lab.html",
+      "nome": "Projeto Lab",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/laboratorio-projetos/ferramentas/replicador.html",
+      "nome": "Replicador de Projeto",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/laboratorio-projetos/index.html",
+      "nome": "Laboratório",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/laboratorio.html",
+      "nome": "Laboratório HTML",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/meu-caminho.html",
+      "nome": "Meu Caminho",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/monta-projeto.html",
+      "nome": "Monta Projeto",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/montador-universal.html",
+      "nome": "Montador Universal",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/navegador-sk/index.html",
+      "nome": "Navegador SK",
+      "desc": "",
+      "on": false,
+      "icone": "client/public/ferramentas/laboratorio-sk/ferramentas/navegador-sk/icones/icone.svg"
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/organizador-codigos.html",
+      "nome": "Organizador de Códigos",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/raio-x-zip.html",
+      "nome": "Raio-X de ZIP",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/testador-apis.html",
+      "nome": "Testador de APIs",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/ferramentas/testar-ia.html",
+      "nome": "Testar IA",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio-sk/index.html",
+      "nome": "Laboratório SK",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/laboratorio.html",
+      "nome": "Laboratório HTML",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/meu-chat/index.html",
+      "nome": "Meu Chat",
+      "desc": "",
+      "on": false,
+      "icone": "client/public/ferramentas/meu-chat/icons/icon-192.png"
+    },
+    {
+      "path": "client/public/ferramentas/mini-juridico/ferramentas/banco-neon.html",
+      "nome": "Banco de Dados (Neon)",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-juridico/ferramentas/calculadora-sentenca.html",
+      "nome": "Calculadora de Sentença — Modelo Geral (v25/11-A)",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-juridico/ferramentas/colador.html",
+      "nome": "Colador de Links",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-juridico/ferramentas/comunicacoes.html",
+      "nome": "Comunicações Processuais",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-juridico/ferramentas/conversor-indices.html",
+      "nome": "Conversor de Índices",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-juridico/ferramentas/datajud.html",
+      "nome": "Processos e Jurisprudência (CNJ)",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-juridico/ferramentas/estudio-historias/index.html",
+      "nome": "Estúdio de Histórias",
+      "desc": "",
+      "on": false,
+      "icone": "client/public/ferramentas/mini-juridico/ferramentas/estudio-historias/icones/icone.svg"
+    },
+    {
+      "path": "client/public/ferramentas/mini-juridico/ferramentas/extrator-juridico.html",
+      "nome": "Extrator Jurídico — Maikon Caldeira OAB/MG 183712",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-juridico/ferramentas/extrator-regras.html",
+      "nome": "Extrator de Regras",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-juridico/ferramentas/extrator.html",
+      "nome": "Extrator de Sites",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-juridico/ferramentas/gerenciador-chaves.html",
+      "nome": "Gerenciador de Chaves",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-juridico/ferramentas/leitor-md.html",
+      "nome": "Leitor MD",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-juridico/ferramentas/limpador.html",
+      "nome": "Limpador de Processos",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-juridico/ferramentas/mapa-rotas.html",
+      "nome": "Mapa de Rotas",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-juridico/ferramentas/montador-padroes.html",
+      "nome": "Montador de Padrões",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-juridico/ferramentas/montador.html",
+      "nome": "Montador Universal",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-juridico/ferramentas/navegador-sk/index.html",
+      "nome": "Navegador SK",
+      "desc": "",
+      "on": false,
+      "icone": "client/public/ferramentas/mini-juridico/ferramentas/navegador-sk/icones/icone.svg"
+    },
+    {
+      "path": "client/public/ferramentas/mini-juridico/ferramentas/perito.html",
+      "nome": "Perito de Metadados",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-juridico/ferramentas/testar-ia.html",
+      "nome": "Testar chave de IA",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-juridico/ferramentas/token-pdpj.html",
+      "nome": "Consulta PDPJ — chave PEM e token",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-juridico/ferramentas/transcrever.html",
+      "nome": "Transcrever Áudio",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-juridico/ferramentas/um-por-um.html",
+      "nome": "SK Um por Um",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-juridico/index.html",
+      "nome": "SK Jurídico HTML",
+      "desc": "",
+      "on": false,
+      "icone": "client/public/ferramentas/mini-juridico/icons/icon-192.png"
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/banco-neon.html",
+      "nome": "Banco de Dados (Neon)",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/analisador-v2.html",
+      "nome": "Analisador Local de Projetos — V2",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/analisador.html",
+      "nome": "Analisador de Projetos",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/caca-sql.html",
+      "nome": "🔍 Caça Esquema SQL",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/cofre-config.html",
+      "nome": "⚖️ Cofre de Configurações",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/colecionador-codigo.html",
+      "nome": "Colecionador de Código",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/comandos-termux.html",
+      "nome": "📦 Banco de Comandos Termux",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/conversor-imagem.html",
+      "nome": "Conversor de Imagem Econômico",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/desmontador-backup.html",
+      "nome": "Restaurador Universal",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/destravar-html.html",
+      "nome": "🔓 Destravar HTML",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/detector-api.html",
+      "nome": "Detector e Corretor de API",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/divisor-html.html",
+      "nome": "Divisor de HTML",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/juntador-plus.html",
+      "nome": "Juntador de Projetos — Plus",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/juntador.html",
+      "nome": "Juntador de Projetos HTML",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/leitor-universal.html",
+      "nome": "📂 Leitor Universal de Arquivos",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/monica-guia.html",
+      "nome": "API Monica — Guia Visual",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/monica-passo.html",
+      "nome": "Guia Monica API - Passo a Passo",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/monta-projeto.html",
+      "nome": "Monta Projeto",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/montador-modulos.html",
+      "nome": "🧩 Montador de Módulos — PWA Jurídico",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/oficina-processo.html",
+      "nome": "Oficina SK",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/procurar-substituir.html",
+      "nome": "Procurar e Substituir",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/raio-x-pasta.html",
+      "nome": "Raio-X da Pasta",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/receitas-prontas.html",
+      "nome": "Receitas Prontas",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/sem-chiclete.html",
+      "nome": "Sem Chiclete — tira o esticar sem travar",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/cloud/tsx-para-html.html",
+      "nome": "TSX para HTML",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/dissecador.html",
+      "nome": "🔬 Dissecador de Código",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/dividir-juntar.html",
+      "nome": "✂️ Dividir e Juntar",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/laboratorio-visual.html",
+      "nome": "🎯 Tocar e mudar",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/mapeador.html",
+      "nome": "🗺 Mapeador de Projeto",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/meu-projeto.html",
+      "nome": "🚀 Meu Projeto",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/ferramentas/passo-a-passo-neon.html",
+      "nome": "Passo a passo do Neon",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/mini-sk/index.html",
+      "nome": "Mini SK",
+      "desc": "",
+      "on": false,
+      "icone": "client/public/ferramentas/mini-sk/icons/icon-192.png"
+    },
+    {
+      "path": "client/public/ferramentas/montador-universal.html",
+      "nome": "Montador Universal",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/organizador.html",
+      "nome": "Organizador de Documentos",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/um-por-um/index.html",
+      "nome": "SK Um por Um",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ferramentas/verificador-citacoes.html",
+      "nome": "Verificador de Citações",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
+      "path": "client/public/ollama.html",
+      "nome": "🦙 Ollama — SK Jurídico",
+      "desc": "",
+      "on": false,
+      "icone": "client/public/icon-192.png"
+    }
+  ],
+  "sub": "",
+  "logo": "",
+  "tema": "dourado",
+  "links": []
+}
